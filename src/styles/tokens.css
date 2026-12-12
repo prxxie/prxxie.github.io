@@ -1,0 +1,133 @@
+/* Derived from docs/02-reference/design-tokens.css by scripts/derive-tokens.mjs — do not edit by hand. */
+
+:root {
+  --accent: #44584c;
+  --accent-fg: #2e2e2d;
+  --accent-fill: #a8c8b4;
+  --accent-soft: #e7f1ea;
+  --accent-text: #44584c;
+  --bg: #fff7ee;
+  --danger: #684a42;
+  --edge: #8b8986;
+  --fg: #2e2e2d;
+  --focus: #71907d;
+  --line: #cdcbc8;
+  --muted: #545250;
+  --panel: #f9f2ea;
+  --success: #4b583e;
+  --warning: #605037;
+  --fs-1: 11.52px;
+  --fs-2: 14.4px;
+  --fs-3: 18px;
+  --fs-4: 22.5px;
+  --fs-5: 28.13px;
+  --fs-6: 35.16px;
+  --fs-7: 43.95px;
+  --space-1: 5px;
+  --space-2: 10px;
+  --space-3: 15px;
+  --space-4: 20px;
+  --space-5: 30px;
+  --space-6: 40px;
+  --space-7: 60px;
+  --space-8: 80px;
+  --container: 1500px;
+  --measure: 75ch;
+  --radius-1: 4px;
+  --radius-2: 6px;
+  --radius-3: 10px;
+  --shadow-1: 0px 1px 2px 0px rgb(0 0 0 / 0.06);
+  --shadow-2: 0px 2px 6px 0px rgb(0 0 0 / 0.08);
+  --shadow-3: 0px 8px 24px -4px rgb(0 0 0 / 0.12);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --f-display: "Newsreader", serif;
+  --f-body: "Literata", serif;
+  --f-mono: "Source Code Pro", monospace;
+}
+
+:root[data-theme="light"] {
+  --accent: #44584c;
+  --accent-fg: #2e2e2d;
+  --accent-fill: #a8c8b4;
+  --accent-soft: #e7f1ea;
+  --accent-text: #44584c;
+  --bg: #fff7ee;
+  --danger: #684a42;
+  --edge: #8b8986;
+  --fg: #2e2e2d;
+  --focus: #71907d;
+  --line: #cdcbc8;
+  --muted: #545250;
+  --panel: #f9f2ea;
+  --success: #4b583e;
+  --warning: #605037;
+  --fs-1: 11.52px;
+  --fs-2: 14.4px;
+  --fs-3: 18px;
+  --fs-4: 22.5px;
+  --fs-5: 28.13px;
+  --fs-6: 35.16px;
+  --fs-7: 43.95px;
+  --space-1: 5px;
+  --space-2: 10px;
+  --space-3: 15px;
+  --space-4: 20px;
+  --space-5: 30px;
+  --space-6: 40px;
+  --space-7: 60px;
+  --space-8: 80px;
+  --container: 1500px;
+  --measure: 75ch;
+  --radius-1: 4px;
+  --radius-2: 6px;
+  --radius-3: 10px;
+  --shadow-1: 0px 1px 2px 0px rgb(0 0 0 / 0.06);
+  --shadow-2: 0px 2px 6px 0px rgb(0 0 0 / 0.08);
+  --shadow-3: 0px 8px 24px -4px rgb(0 0 0 / 0.12);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --f-display: "Newsreader", serif;
+  --f-body: "Literata", serif;
+  --f-mono: "Source Code Pro", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #aec4b6;
+    --accent-fg: #120c06;
+    --accent-fill: #a8c8b4;
+    --accent-soft: #1a211d;
+    --accent-text: #aec4b6;
+    --bg: #120c06;
+    --danger: #d8b5ab;
+    --edge: #6c6a67;
+    --fg: #f3f1f0;
+    --focus: #6a8976;
+    --line: #494745;
+    --muted: #bfbdbb;
+    --panel: #1a1510;
+    --success: #b5c4a7;
+    --warning: #cdbb9f;
+  }
+}
+
+:root[data-theme="dark"] {
+  --accent: #aec4b6;
+  --accent-fg: #120c06;
+  --accent-fill: #a8c8b4;
+  --accent-soft: #1a211d;
+  --accent-text: #aec4b6;
+  --bg: #120c06;
+  --danger: #d8b5ab;
+  --edge: #6c6a67;
+  --fg: #f3f1f0;
+  --focus: #6a8976;
+  --line: #494745;
+  --muted: #bfbdbb;
+  --panel: #1a1510;
+  --success: #b5c4a7;
+  --warning: #cdbb9f;
+}

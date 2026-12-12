@@ -1,13 +1,16 @@
 ---
-// Temporary home page — replaced by the real layout in US-FND-003.
+import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Pham Thanh Chung</title>
-  </head>
-  <body>
-    <h1>Pham Thanh Chung</h1>
-  </body>
-</html>
+<BaseLayout
+  title={null}
+  description="Pham Thanh Chung — Technical Lead and Senior Backend Architect."
+>
+  <h1 class="home-name">Pham Thanh Chung</h1>
+</BaseLayout>
+
+<style>
+  .home-name {
+    font-size: var(--fs-7);
+  }
+</style>

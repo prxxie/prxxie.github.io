@@ -1,0 +1,169 @@
+/* Base styles — tokens only (US-FND-003). Stroke widths are not tokens:
+   borders and rules are 1px, the focus outline 2px with a 2px offset
+   (docs/02-reference/design-system.md § Layout). */
+
+html {
+  color-scheme: light;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: var(--fs-3);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: var(--fs-3);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--f-display);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: var(--fs-6);
+}
+
+h2 {
+  font-size: var(--fs-5);
+}
+
+h3 {
+  font-size: var(--fs-4);
+}
+
+a {
+  color: var(--accent-text);
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: var(--f-mono);
+  font-size: var(--fs-3);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.skip-link {
+  position: absolute;
+  top: calc(-1 * var(--space-7));
+  left: var(--space-2);
+  z-index: 10;
+  padding: var(--space-1) var(--space-3);
+  background: var(--panel);
+  border-radius: var(--radius-1);
+}
+
+.skip-link:focus-visible {
+  top: var(--space-2);
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--accent-text);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.theme-toggle {
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-1);
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--accent-soft);
+}
+
+.theme-toggle:active {
+  background: var(--panel);
+}
+
+main {
+  display: block;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+}
+
+.site-footer {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-4);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-2);
+}
+
+.site-footer p {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+@media (min-width: 40rem) {
+  .site-header,
+  .site-footer {
+    padding-inline: var(--space-5);
+  }
+
+  main {
+    padding-inline: var(--space-5);
+  }
+}

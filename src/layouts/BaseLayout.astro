@@ -34,6 +34,7 @@ const isCurrent = (href: string) =>
     <meta property="og:url" content={seo.ogUrl} />
     <meta property="og:type" content={seo.ogType} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml" />
     <script is:inline>
       // Only a stored choice sets data-theme (before first paint, so no flash).
       // With nothing stored the attribute stays absent and the tokens follow
@@ -82,7 +83,8 @@ const isCurrent = (href: string) =>
     <footer class="site-footer">
       <p>
         <a href="mailto:it.chungpt1291@gmail.com">it.chungpt1291@gmail.com</a>
-        <a href="https://github.com/prxxie">github.com/prxxie</a>
+        <a href="https://github.com/prxxie">github.com/prxxie</a> ·
+        <a href="/rss.xml">RSS</a>
       </p>
     </footer>
     <script>

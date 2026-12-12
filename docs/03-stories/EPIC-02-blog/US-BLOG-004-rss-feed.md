@@ -2,7 +2,7 @@
 id: US-BLOG-004
 title: Subscribe to the blog by RSS
 epic: EPIC-02-blog
-status: ready
+status: done
 priority: P2
 size: S
 depends_on: [US-BLOG-001]
@@ -31,10 +31,10 @@ refs: [01-overview/architecture.md#routes, 04-decisions/adr/ADR-0001-astro-stati
 
 | # | Given | When | Then | Done |
 |---|-------|------|------|------|
-| AC1 | `feedItems(posts)` in `src/lib/rss.ts` | Called with two published posts and one draft | Returns two items newest first, each `{ title, description, pubDate, link: "/blog/<slug>/" }` | [ ] |
-| AC2 | Two published posts | `pnpm build` runs and `dist/rss.xml` is read | It is RSS 2.0 with channel title `Pham Thanh Chung — Blog`, channel link `https://prxxie.github.io/`, and two `<item>`s whose `<link>` is `https://prxxie.github.io/blog/<slug>/` | [ ] |
-| AC3 | No published posts | `pnpm build` runs | `dist/rss.xml` is a valid RSS 2.0 document with zero `<item>` | [ ] |
-| AC4 | Any built page | Its HTML is read | `<head>` has `<link rel="alternate" type="application/rss+xml" href="/rss.xml">` and the footer links `/rss.xml` | [ ] |
+| AC1 | `feedItems(posts)` in `src/lib/rss.ts` | Called with two published posts and one draft | Returns two items newest first, each `{ title, description, pubDate, link: "/blog/<slug>/" }` | [x] |
+| AC2 | Two published posts | `pnpm build` runs and `dist/rss.xml` is read | It is RSS 2.0 with channel title `Pham Thanh Chung — Blog`, channel link `https://prxxie.github.io/`, and two `<item>`s whose `<link>` is `https://prxxie.github.io/blog/<slug>/` | [x] |
+| AC3 | No published posts | `pnpm build` runs | `dist/rss.xml` is a valid RSS 2.0 document with zero `<item>` | [x] |
+| AC4 | Any built page | Its HTML is read | `<head>` has `<link rel="alternate" type="application/rss+xml" href="/rss.xml">` and the footer links `/rss.xml` | [x] |
 
 ## 4. Contract
 
@@ -55,6 +55,8 @@ Channel description: `Posts by Pham Thanh Chung` [inferred]. Item fields as AC1.
 ## 8. Test notes
 
 Unit: `tests/unit/rss.test.ts` (AC1). AC2–AC4 by building fixtures and reading `dist/`.
+
+Red: tests/unit/rss.test.ts::feedItems failed before implementation (Cannot find module '../../src/lib/rss'); green after (38 passed).
 
 ## 9. Open questions
 

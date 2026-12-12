@@ -2,7 +2,7 @@
 id: US-BLOG-005
 title: Show the newest posts on the home page
 epic: EPIC-02-blog
-status: ready
+status: done
 priority: P2
 size: S
 depends_on: [US-BLOG-002, US-ABOUT-002]
@@ -31,9 +31,9 @@ Adds a "Latest posts" block below the intro from US-ABOUT-002.
 
 | # | Given | When | Then | Done |
 |---|-------|------|------|------|
-| AC1 | `latestPosts(posts, n)` in `src/lib/posts.ts` | Called with 5 published posts and `n = 3` | Returns the 3 newest in `sortPosts` order; with 2 posts returns 2 | [ ] |
-| AC2 | Five published posts | `dist/index.html` is read | A "Latest posts" section lists the 3 newest with title link, date and description, and an "All posts" link to `/blog/` | [ ] |
-| AC3 | No published posts | `dist/index.html` is read | No "Latest posts" section exists | [ ] |
+| AC1 | `latestPosts(posts, n)` in `src/lib/posts.ts` | Called with 5 published posts and `n = 3` | Returns the 3 newest in `sortPosts` order; with 2 posts returns 2 | [x] |
+| AC2 | Five published posts | `dist/index.html` is read | A "Latest posts" section lists the 3 newest with title link, date and description, and an "All posts" link to `/blog/` | [x] |
+| AC3 | No published posts | `dist/index.html` is read | No "Latest posts" section exists | [x] |
 
 ## 4. Contract
 
@@ -54,6 +54,8 @@ No new data; uses `visiblePosts`, `sortPosts`, `formatDate`.
 ## 8. Test notes
 
 Unit: `tests/unit/posts.test.ts` (AC1). AC2, AC3 by building fixtures and reading `dist/`.
+
+Red: tests/unit/posts.test.ts::latestPosts failed before implementation (latestPosts is not a function); green after (40 passed).
 
 ## 9. Open questions
 

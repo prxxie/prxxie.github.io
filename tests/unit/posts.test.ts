@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPublished, sortPosts, visiblePosts } from "../../src/lib/posts";
+import { isPublished, latestPosts, sortPosts, visiblePosts } from "../../src/lib/posts";
 
 const draft = { id: "draft-post", data: { draft: true } };
 const published = { id: "hello", data: { draft: false } };
@@ -36,5 +36,27 @@ describe("sortPosts (AC1)", () => {
     const posts = [dated("B", "2026-01-01"), dated("A", "2026-03-01")];
     sortPosts(posts);
     expect(posts.map((p) => p.data.title)).toEqual(["B", "A"]);
+  });
+});
+
+describe("latestPosts (AC1)", () => {
+  const dated = (title: string, pubDate: string) => ({
+    id: title.toLowerCase(),
+    data: { title, pubDate: new Date(pubDate) },
+  });
+  const five = [
+    dated("E", "2026-01-01"),
+    dated("A", "2026-05-01"),
+    dated("C", "2026-03-01"),
+    dated("B", "2026-04-01"),
+    dated("D", "2026-02-01"),
+  ];
+
+  it("returns the 3 newest in sortPosts order for n = 3", () => {
+    expect(latestPosts(five, 3).map((p) => p.data.title)).toEqual(["A", "B", "C"]);
+  });
+
+  it("returns 2 when only 2 posts exist", () => {
+    expect(latestPosts(five.slice(0, 2), 3)).toHaveLength(2);
   });
 });

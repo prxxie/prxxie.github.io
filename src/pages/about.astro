@@ -1,0 +1,150 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { profile } from "../data/profile";
+import { formatPeriod } from "../lib/dates";
+import { sortExperience } from "../lib/profile";
+
+const description = `${profile.summary.split(". ")[0]}.`;
+const experience = sortExperience(profile.experience);
+---
+
+<BaseLayout title="About" description={description}>
+  <h1>About</h1>
+  <p class="lead">{profile.title} — {profile.location}</p>
+
+  <section aria-label="Summary">
+    <h2>Summary</h2>
+    <p>{profile.summary}</p>
+  </section>
+
+  <section aria-label="Skills">
+    <h2>Skills</h2>
+    {
+      profile.skills.map((group) => (
+        <div class="skill-group">
+          <h3>{group.group}</h3>
+          <ul>
+            {group.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+
+  <section aria-label="Experience">
+    <h2>Experience</h2>
+    <ol class="timeline">
+      {
+        experience.map((entry) => (
+          <li>
+            <h3>{entry.company}</h3>
+            <p class="period">
+              {formatPeriod(entry.start, entry.end)} · {entry.role}
+            </p>
+            {entry.projects.map((project) => (
+              <div class="project">
+                <h4>
+                  {project.name}
+                  {project.context && <span class="context"> ({project.context})</span>}
+                </h4>
+                <ul>
+                  {project.highlights.map((highlight) => (
+                    <li>{highlight}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section aria-label="Education">
+    <h2>Education</h2>
+    <p>
+      {profile.education.degree} — {profile.education.school} ({profile.education.start} –{" "}
+      {profile.education.end})
+    </p>
+  </section>
+
+  <section aria-label="Certifications">
+    <h2>Certifications</h2>
+    <ul>
+      {
+        profile.certifications.map((cert) => (
+          <li>
+            {cert.name} ({cert.year})
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-label="Languages">
+    <h2>Languages</h2>
+    <ul>
+      {
+        profile.languages.map((language) => (
+          <li>
+            {language.name} — {language.level}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-label="Contact">
+    <h2>Contact</h2>
+    <p>{profile.location}</p>
+    <ul>
+      <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+      <li><a href={profile.githubUrl}>{profile.githubUrl}</a></li>
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .lead {
+    color: var(--text-muted);
+    font-size: var(--fs-4);
+  }
+
+  section {
+    margin-block-start: var(--space-8);
+  }
+
+  .skill-group {
+    margin-block-start: var(--space-5);
+  }
+
+  .period {
+    color: var(--accent-text);
+    font-size: var(--fs-2);
+    font-weight: 700;
+    margin-block: var(--space-1) var(--space-3);
+  }
+
+  .timeline {
+    padding-inline-start: var(--space-6);
+  }
+
+  .timeline > li {
+    margin-block-start: var(--space-7);
+  }
+
+  .timeline > li:first-child {
+    margin-block-start: 0;
+  }
+
+  .project {
+    margin-block-start: var(--space-4);
+  }
+
+  .context {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { formatDate } from "../../../lib/dates";
+import { visiblePosts } from "../../../lib/posts";
+import { tagIndex } from "../../../lib/tags";
+
+export async function getStaticPaths() {
+  const posts = visiblePosts(await getCollection("blog"), {
+    includeDrafts: import.meta.env.DEV,
+  });
+  const index = tagIndex(posts);
+  return Object.entries(index).map(([tag, tagged]) => ({
+    params: { tag },
+    props: { tag, posts: tagged },
+  }));
+}
+
+const { tag, posts } = Astro.props as { tag: string; posts: CollectionEntry<"blog">[] };
+---
+
+<BaseLayout title={`Posts tagged “${tag}”`} description={`Posts about ${tag} by Pham Thanh Chung`}>
+  <h1>Posts tagged “{tag}”</h1>
+  <ul class="post-list">
+    {
+      posts.map((post) => (
+        <li>
+          <h2>
+            <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+          </h2>
+          <p class="meta">
+            <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>
+              {formatDate(post.data.pubDate)}
+            </time>
+          </p>
+          <p>{post.data.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
+
+<style>
+  .post-list {
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  .post-list li {
+    margin-block-start: var(--space-7);
+  }
+
+  .meta {
+    color: var(--text-muted);
+    font-size: var(--fs-2);
+  }
+</style>

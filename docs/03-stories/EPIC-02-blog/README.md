@@ -22,7 +22,7 @@ Generated from story frontmatter — run `node .agents/scripts/verify-docs.mjs -
 |---|---|---|---|---|---|---|
 | [US-BLOG-001](US-BLOG-001-read-a-post.md) | Publish a Markdown post and read it at its own URL | P1 | M | done | US-FND-003 | 8/8 |
 | [US-BLOG-002](US-BLOG-002-blog-list.md) | Browse all published posts at /blog | P1 | S | done | US-BLOG-001 | 4/4 |
-| [US-BLOG-003](US-BLOG-003-tag-pages.md) | Browse posts by tag | P2 | M | ready | US-BLOG-002 | 0/5 |
+| [US-BLOG-003](US-BLOG-003-tag-pages.md) | Browse posts by tag | P2 | M | done | US-BLOG-002 | 5/5 |
 | [US-BLOG-004](US-BLOG-004-rss-feed.md) | Subscribe to the blog by RSS | P2 | S | ready | US-BLOG-001 | 0/4 |
 | [US-BLOG-005](US-BLOG-005-latest-posts-on-home.md) | Show the newest posts on the home page | P2 | S | ready | US-BLOG-002, US-ABOUT-002 | 0/3 |
 <!-- /cpt:epic-stories -->

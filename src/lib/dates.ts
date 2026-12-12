@@ -27,3 +27,15 @@ function formatMonth(value: string): string {
 export function formatPeriod(start: string, end: string | null): string {
   return `${formatMonth(start)} – ${end === null ? "Present" : formatMonth(end)}`;
 }
+
+const DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+/** Formats a date in UTC as `12 Dec 2026` (en-GB), so a build machine's time zone never shifts a day. */
+export function formatDate(date: Date): string {
+  return DATE_FORMATTER.format(date);
+}

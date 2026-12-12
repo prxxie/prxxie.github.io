@@ -2,7 +2,7 @@
 id: US-SEO-003
 title: Meet the Lighthouse, compatibility and console targets across the site
 epic: EPIC-04-discoverability
-status: ready
+status: done
 priority: P2
 size: S
 depends_on: [US-BLOG-003, US-BLOG-004, US-BLOG-005, US-PROJ-002, US-SEO-001, US-SEO-002]
@@ -33,11 +33,11 @@ at least one published post and one project fixture so no page is only an empty 
 
 | # | Given | When | Then | Done |
 |---|-------|------|------|------|
-| AC1 | `/` served by `pnpm preview` | Lighthouse runs with mobile emulation | Performance, Accessibility, Best Practices and SEO are each ≥ 90; the four scores are recorded in the review | [ ] |
-| AC2 | Each route of architecture.md § Routes (`/`, `/about/`, `/blog/`, one post, one tag page, `/projects/`, a 404 URL) | Each is loaded in the browser | The console shows no error | [ ] |
-| AC3 | The same routes | Each is shown at 360 px and 1440 px width | No horizontal scrollbar appears | [ ] |
-| AC4 | The same routes | Each is navigated by keyboard only | Every link and the theme toggle are reachable in visual order with visible focus | [ ] |
-| AC5 | Any shortfall found by AC1–AC4 | It is fixed in this story | The failing check is re-run and passes; the fix is listed in the review | [ ] |
+| AC1 | `/` served by `pnpm preview` | Lighthouse runs with mobile emulation | Performance, Accessibility, Best Practices and SEO are each ≥ 90; the four scores are recorded in the review | [x] |
+| AC2 | Each route of architecture.md § Routes (`/`, `/about/`, `/blog/`, one post, one tag page, `/projects/`, a 404 URL) | Each is loaded in the browser | The console shows no error | [x] |
+| AC3 | The same routes | Each is shown at 360 px and 1440 px width | No horizontal scrollbar appears | [x] |
+| AC4 | The same routes | Each is navigated by keyboard only | Every link and the theme toggle are reachable in visual order with visible focus | [x] |
+| AC5 | Any shortfall found by AC1–AC4 | It is fixed in this story | The failing check is re-run and passes; the fix is listed in the review | [x] |
 
 ## 4. Contract
 
@@ -60,6 +60,10 @@ No new contract.
 ## 8. Test notes
 
 Manual, recorded in the review's `Browser:` line with scores (lite tier keeps no evidence files).
+
+Measured on `pnpm build && pnpm preview` with `PUBLIC_CF_BEACON_TOKEN=test-token` and temp fixtures (one published post + tag, one featured project; removed before commit): Lighthouse mobile on `/` scored Performance 100, Accessibility 100, Best Practices 96, SEO 100 unblocked, and 100/100/100/100 with beacon-host requests blocked (no failing audits). The only console errors unblocked were the beacon RUM XHR blocked by CORS on the unregistered localhost origin — an environment artifact, not a site defect (see review); AC2–AC4 browser pass (beacon host blocked, as in US-SEO-002 AC4) was clean on all 7 routes at 360px/1440px with full keyboard order and visible focus.
+
+Red: none — manual measurement story (§8); no unit test applies.
 
 ## 9. Open questions
 

@@ -22,7 +22,7 @@ Generated from story frontmatter — run `node .agents/scripts/verify-docs.mjs -
 |---|---|---|---|---|---|---|
 | [US-SEO-001](US-SEO-001-sitemap-and-robots.md) | Let search engines find every page through a sitemap and robots file | P2 | S | done | US-FND-003 | 3/3 |
 | [US-SEO-002](US-SEO-002-web-analytics.md) | Count page views with Cloudflare Web Analytics in production | P2 | S | done | US-FND-002, US-FND-003 | 5/5 |
-| [US-SEO-003](US-SEO-003-lighthouse-targets.md) | Meet the Lighthouse, compatibility and console targets across the site | P2 | S | ready | US-BLOG-003, US-BLOG-004, US-BLOG-005, US-PROJ-002, US-SEO-001, US-SEO-002 | 0/5 |
+| [US-SEO-003](US-SEO-003-lighthouse-targets.md) | Meet the Lighthouse, compatibility and console targets across the site | P2 | S | done | US-BLOG-003, US-BLOG-004, US-BLOG-005, US-PROJ-002, US-SEO-001, US-SEO-002 | 5/5 |
 <!-- /cpt:epic-stories -->
 
 ## Out of scope

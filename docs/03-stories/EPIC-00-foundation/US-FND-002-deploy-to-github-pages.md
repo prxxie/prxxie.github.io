@@ -2,7 +2,7 @@
 id: US-FND-002
 title: Deploy the site to GitHub Pages on every push to main
 epic: EPIC-00-foundation
-status: ready
+status: in-progress
 priority: P0
 size: S
 depends_on: [US-FND-001]
@@ -32,7 +32,7 @@ Hosting and workflow rules are fixed by ADR-0002. The working directory is not y
 
 | # | Given | When | Then | Done |
 |---|-------|------|------|------|
-| AC1 | `.github/workflows/deploy.yml` | It is read | Triggers are `push` on `main` and `workflow_dispatch`; permissions are exactly `contents: read`, `pages: write`, `id-token: write`; job `build` uses `actions/checkout` and `withastro/action@v6`; job `deploy` uses `actions/deploy-pages@v5`, declares `needs: build` and environment `github-pages` | [ ] |
+| AC1 | `.github/workflows/deploy.yml` | It is read | Triggers are `push` on `main` and `workflow_dispatch`; permissions are exactly `contents: read`, `pages: write`, `id-token: write`; job `build` uses `actions/checkout` and `withastro/action@v6`; job `deploy` uses `actions/deploy-pages@v5`, declares `needs: build` and environment `github-pages` | [x] |
 | AC2 | The repo `prxxie/prxxie.github.io` with Pages source "GitHub Actions" and US-FND-001 merged | A commit is pushed to `main` | The workflow run ends green and `curl -sI https://prxxie.github.io/` returns HTTP 200 | [ ] |
 | AC3 | A workflow run whose `build` job fails | The run finishes | The `deploy` job is skipped (guaranteed by `needs: build`, checked in AC1) and `https://prxxie.github.io/` still returns 200 | [ ] |
 
@@ -57,6 +57,9 @@ Settings → Pages → Source: GitHub Actions.
 ## 8. Test notes
 
 No unit test: the oracle is the workflow run and the `curl` result, recorded in the review (AC2, AC3).
+
+Red: none — no unit test exists for a workflow definition (§ 8); the oracle is the GitHub Actions run
+after the push and `curl -sI https://prxxie.github.io/` returning HTTP 200.
 
 ## 9. Open questions
 

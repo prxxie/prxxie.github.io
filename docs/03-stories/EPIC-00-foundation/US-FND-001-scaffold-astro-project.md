@@ -2,7 +2,7 @@
 id: US-FND-001
 title: Scaffold the Astro project with its build, test, typecheck and link checks
 epic: EPIC-00-foundation
-status: ready
+status: done
 priority: P0
 size: M
 depends_on: []
@@ -34,13 +34,13 @@ NFR-08 (link half; the schema half is US-BLOG-001).
 
 | # | Given | When | Then | Done |
 |---|-------|------|------|------|
-| AC1 | A clean checkout with Node 24 and pnpm 10 | `pnpm install && pnpm build` runs | Both exit 0 and `dist/index.html` exists | [ ] |
-| AC2 | The scaffolded project | `pnpm check` runs | It exits 0 and reports 0 errors | [ ] |
-| AC3 | The scaffolded project | `pnpm test` runs | Vitest runs at least one test file under `tests/unit/` and exits 0 | [ ] |
-| AC4 | A fixture `dist` directory where a page links to `/missing/` | `node scripts/check-links.mjs <dir>` runs | It exits non-zero and prints the page's file path and `/missing/` | [ ] |
-| AC5 | A fixture `dist` directory where every internal link resolves (incl. `/about/` → `about/index.html`, `/rss.xml`, `/#top`) | `node scripts/check-links.mjs <dir>` runs | It exits 0; external `https://` links are not checked | [ ] |
-| AC6 | The repository | `package.json`, `.nvmrc`, `astro.config.mjs`, `tsconfig.json` are read | `packageManager` is `pnpm@10.x`; `.nvmrc` is `24`; `site` is `https://prxxie.github.io`; tsconfig extends `astro/tsconfigs/strict`; dependencies are a subset of ADR-0001's list; `pnpm-lock.yaml` is committed | [ ] |
-| AC7 | AGENTS.md § PROJECT | The story is finished | Every command listed there was run successfully in this story and no `(planned — …)` marker remains | [ ] |
+| AC1 | A clean checkout with Node 24 and pnpm 10 | `pnpm install && pnpm build` runs | Both exit 0 and `dist/index.html` exists | [x] |
+| AC2 | The scaffolded project | `pnpm check` runs | It exits 0 and reports 0 errors | [x] |
+| AC3 | The scaffolded project | `pnpm test` runs | Vitest runs at least one test file under `tests/unit/` and exits 0 | [x] |
+| AC4 | A fixture `dist` directory where a page links to `/missing/` | `node scripts/check-links.mjs <dir>` runs | It exits non-zero and prints the page's file path and `/missing/` | [x] |
+| AC5 | A fixture `dist` directory where every internal link resolves (incl. `/about/` → `about/index.html`, `/rss.xml`, `/#top`) | `node scripts/check-links.mjs <dir>` runs | It exits 0; external `https://` links are not checked | [x] |
+| AC6 | The repository | `package.json`, `.nvmrc`, `astro.config.mjs`, `tsconfig.json` are read | `packageManager` is `pnpm@10.x`; `.nvmrc` is `24`; `site` is `https://prxxie.github.io`; tsconfig extends `astro/tsconfigs/strict`; dependencies are a subset of ADR-0001's list; `pnpm-lock.yaml` is committed | [x] |
+| AC7 | AGENTS.md § PROJECT | The story is finished | Every command listed there was run successfully in this story and no `(planned — …)` marker remains | [x] |
 
 ## 4. Contract
 
@@ -77,6 +77,12 @@ or `<dir><path>.html` exists. Output: one line `<file>: <link>` per broken link;
 
 Unit: `tests/unit/check-links.test.ts` (AC4, AC5) with fixtures written to a temp dir. AC1–AC3, AC6, AC7 are command
 runs recorded in the review.
+
+Red: tests/unit/check-links.test.ts::findBrokenLinks failed before implementation — 1 failed suite,
+`Cannot find module '../../scripts/check-links.mjs'`; green after implementing the script (5 passed).
+
+`astro check` typechecks `src/` only (tsconfig excludes `tests/`): `@types/node` is outside ADR-0001's
+dependency list, so the Vitest tests run untypechecked.
 
 ## 9. Open questions
 

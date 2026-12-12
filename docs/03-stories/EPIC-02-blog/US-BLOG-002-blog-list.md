@@ -2,7 +2,7 @@
 id: US-BLOG-002
 title: Browse all published posts at /blog
 epic: EPIC-02-blog
-status: ready
+status: done
 priority: P1
 size: S
 depends_on: [US-BLOG-001]
@@ -31,10 +31,10 @@ Adds the Blog list and the Blog nav entry.
 
 | # | Given | When | Then | Done |
 |---|-------|------|------|------|
-| AC1 | `sortPosts(posts)` in `src/lib/posts.ts` | Called with posts dated 2026-01-01 "B", 2026-03-01 "A", 2026-03-01 "C" | Returns A, C, B (date descending, ties by title ascending) | [ ] |
-| AC2 | Three published posts and one draft | `pnpm build` runs and `dist/blog/index.html` is read | It lists the three published posts in `sortPosts` order, each with its title linking to `/blog/<slug>/`, its date as `12 Dec 2026`, its description and its tags; the draft is absent; no pagination | [ ] |
-| AC3 | No published posts | `pnpm build` runs | `dist/blog/index.html` shows "No posts yet." and no list | [ ] |
-| AC4 | `src/lib/nav.ts` | Any page is built | Header nav gains a Blog entry (`/blog/`) placed after About when present, before Projects when present; on `/blog/` and every `/blog/<slug>/` that link has `aria-current="page"` | [ ] |
+| AC1 | `sortPosts(posts)` in `src/lib/posts.ts` | Called with posts dated 2026-01-01 "B", 2026-03-01 "A", 2026-03-01 "C" | Returns A, C, B (date descending, ties by title ascending) | [x] |
+| AC2 | Three published posts and one draft | `pnpm build` runs and `dist/blog/index.html` is read | It lists the three published posts in `sortPosts` order, each with its title linking to `/blog/<slug>/`, its date as `12 Dec 2026`, its description and its tags; the draft is absent; no pagination | [x] |
+| AC3 | No published posts | `pnpm build` runs | `dist/blog/index.html` shows "No posts yet." and no list | [x] |
+| AC4 | `src/lib/nav.ts` | Any page is built | Header nav gains a Blog entry (`/blog/`) placed after About when present, before Projects when present; on `/blog/` and every `/blog/<slug>/` that link has `aria-current="page"` | [x] |
 
 ## 4. Contract
 
@@ -56,6 +56,8 @@ Page title `Blog — Pham Thanh Chung`; description `Posts by Pham Thanh Chung o
 ## 8. Test notes
 
 Unit: `tests/unit/posts.test.ts` (AC1). AC2–AC4 by building fixtures and reading `dist/`.
+
+Red: tests/unit/posts.test.ts::sortPosts failed before implementation (sortPosts is not a function); green after (34 passed).
 
 ## 9. Open questions
 

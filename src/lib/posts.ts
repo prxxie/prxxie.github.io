@@ -17,3 +17,15 @@ export function visiblePosts<T extends PostLike>(
 ): T[] {
   return options.includeDrafts ? [...posts] : posts.filter(isPublished);
 }
+
+export interface DatedPostLike {
+  data: { pubDate: Date; title: string };
+}
+
+/** Newest first (pubDate descending); ties by title ascending. Does not mutate the input. */
+export function sortPosts<T extends DatedPostLike>(posts: T[]): T[] {
+  return [...posts].sort((a, b) => {
+    const byDate = b.data.pubDate.getTime() - a.data.pubDate.getTime();
+    return byDate !== 0 ? byDate : a.data.title.localeCompare(b.data.title);
+  });
+}

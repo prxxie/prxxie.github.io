@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="cpt design-specimen">
+
+<title>Design specimen — Project brief — homepage</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 20px 64px; background: #ffffff; color: #1c1b19;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 1.55; }
+  .page-head { max-width: 72ch; margin: 0 auto 24px; }
+  h1 { font-family: inherit; font-size: 28px; line-height: 1.15; margin: 0 0 8px; }
+  .page-head p { margin: 0 0 8px; }
+  .note { color: #5c5750; font-size: 13px; }
+  .directions { display: grid; gap: 20px; grid-template-columns: 1fr; align-items: start; }
+  .direction { min-width: 0; padding: var(--space-4); background: var(--bg); color: var(--fg);
+    font-family: var(--f-body); font-size: var(--fs-3); border: 1px solid var(--line);
+    border-radius: var(--radius-2); box-shadow: var(--shadow-1); }
+  .direction-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  .direction h2 { font-family: var(--f-display); font-size: var(--fs-4); margin: 0; }
+  .axes { color: var(--muted); font-size: var(--fs-1); font-family: var(--f-mono); margin: 4px 0 16px; }
+  .blocks h3 { font-family: var(--f-display); font-size: var(--fs-4); margin: 0 0 8px; }
+  .lead { font-size: var(--fs-3); }
+  button { font: inherit; padding: var(--space-2) var(--space-4); color: var(--accent-fg);
+    background: var(--accent-fill); border: 1px solid var(--accent-fill); border-radius: var(--radius-1);
+    transition: background var(--dur-1) ease; }
+  button:hover { background: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .fields { display: grid; gap: 8px; grid-template-columns: 1fr; margin: 16px 0; }
+  .field { padding: 8px; border: 1px dashed var(--line); border-radius: var(--radius-1); }
+  .state { margin: 0 0 4px; font-family: var(--f-mono); font-size: var(--fs-1); color: var(--accent); }
+  .field label { display: block; font-size: var(--fs-1); color: var(--muted); }
+  .field input { font: inherit; width: 100%; padding: 4px 8px; color: var(--fg);
+    background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius-1); }
+  .field[data-state="hover"] input { border-color: var(--accent); }
+  .field[data-state="focus-visible"] input { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .field[data-state="active"] input { background: var(--accent-soft); }
+  .field[data-state="disabled"] input { opacity: 0.5; }
+  .field[data-state="error"] input { border-color: var(--danger); }
+  .hint { margin: 4px 0 0; font-size: var(--fs-1); color: var(--muted); }
+  .field[data-state="error"] .hint { color: var(--danger); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-2); }
+  caption { text-align: left; color: var(--muted); font-size: var(--fs-1); padding-bottom: 4px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--f-display); font-weight: 600; }
+  .diacritics { margin: 16px 0 0; padding-top: 8px; border-top: 1px solid var(--line);
+    font-family: var(--f-display); font-size: var(--fs-4); }
+@media (min-width: 1024px) { .directions { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+[data-direction="man-page"] {
+  --accent: #364f8b;
+  --accent-fg: #f9f9f9;
+  --accent-fill: #1d3b8f;
+  --accent-soft: #e6eeff;
+  --accent-text: #364f8b;
+  --bg: #f9f9f9;
+  --container: 900px;
+  --danger: #634c4b;
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --edge: #898989;
+  --f-body: "IBM Plex Sans", sans-serif;
+  --f-display: "JetBrains Mono", monospace;
+  --f-mono: "JetBrains Mono", monospace;
+  --fg: #2e2e2e;
+  --focus: #5f85e0;
+  --fs-1: 11.11px;
+  --fs-2: 13.33px;
+  --fs-3: 16px;
+  --fs-4: 19.2px;
+  --fs-5: 23.04px;
+  --fs-6: 27.65px;
+  --fs-7: 33.18px;
+  --line: #cbcbcb;
+  --measure: 45ch;
+  --muted: #525252;
+  --panel: #f4f4f4;
+  --radius-1: 0px;
+  --radius-2: 0px;
+  --radius-3: 0px;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --space-1: 3px;
+  --space-2: 6px;
+  --space-3: 9px;
+  --space-4: 12px;
+  --space-5: 18px;
+  --space-6: 24px;
+  --space-7: 36px;
+  --space-8: 48px;
+  --success: #515541;
+  --warning: #604f40;
+}
+[data-direction="technical-book"] {
+  --accent: #44584c;
+  --accent-fg: #2e2e2d;
+  --accent-fill: #a8c8b4;
+  --accent-soft: #e7f1ea;
+  --accent-text: #44584c;
+  --bg: #fff7ee;
+  --container: 1500px;
+  --danger: #684a42;
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --edge: #8b8986;
+  --f-body: "Literata", serif;
+  --f-display: "Newsreader", serif;
+  --f-mono: "Source Code Pro", monospace;
+  --fg: #2e2e2d;
+  --focus: #71907d;
+  --fs-1: 11.52px;
+  --fs-2: 14.4px;
+  --fs-3: 18px;
+  --fs-4: 22.5px;
+  --fs-5: 28.13px;
+  --fs-6: 35.16px;
+  --fs-7: 43.95px;
+  --line: #cdcbc8;
+  --measure: 75ch;
+  --muted: #545250;
+  --panel: #f9f2ea;
+  --radius-1: 4px;
+  --radius-2: 6px;
+  --radius-3: 10px;
+  --shadow-1: 0px 1px 2px 0px rgb(0 0 0 / 0.06);
+  --shadow-2: 0px 2px 6px 0px rgb(0 0 0 / 0.08);
+  --shadow-3: 0px 8px 24px -4px rgb(0 0 0 / 0.12);
+  --space-1: 5px;
+  --space-2: 10px;
+  --space-3: 15px;
+  --space-4: 20px;
+  --space-5: 30px;
+  --space-6: 40px;
+  --space-7: 60px;
+  --space-8: 80px;
+  --success: #4b583e;
+  --warning: #605037;
+}
+[data-direction="system-diagram"] {
+  --accent: #9ec1ea;
+  --accent-fg: #020d21;
+  --accent-fill: #6696cc;
+  --accent-soft: #15202d;
+  --accent-text: #9ec1ea;
+  --bg: #020d21;
+  --container: 1200px;
+  --danger: #ddb0bb;
+  --dur-1: 160ms;
+  --dur-2: 240ms;
+  --dur-3: 320ms;
+  --edge: #686a6d;
+  --f-body: "Be Vietnam Pro", sans-serif;
+  --f-display: "Be Vietnam Pro", sans-serif;
+  --f-mono: "IBM Plex Mono", monospace;
+  --fg: #f1f2f4;
+  --focus: #5483b8;
+  --fs-1: 11.11px;
+  --fs-2: 13.33px;
+  --fs-3: 16px;
+  --fs-4: 19.2px;
+  --fs-5: 23.04px;
+  --fs-6: 27.65px;
+  --fs-7: 33.18px;
+  --line: #46484a;
+  --measure: 60ch;
+  --muted: #bcbec0;
+  --panel: #0a1628;
+  --radius-1: 12px;
+  --radius-2: 18px;
+  --radius-3: 30px;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --success: #9dc9b7;
+  --warning: #bcc29b;
+}
+</style>
+</head>
+<body>
+<header class="page-head">
+  <h1>Design specimen — Project brief — homepage</h1>
+  <p>3 directions on the same blocks and the same words, each drawn from the tokens its own seeds generate. Choose by looking, then lock the winner's seeds in <code>docs/02-reference/design-system.md</code>.</p>
+  <p class="note">Fonts are not embedded: each direction names JetBrains Mono, IBM Plex Sans, Newsreader, Literata, Be Vietnam Pro and falls back to that family's generic (serif, sans-serif, monospace or cursive, from <code>fonts-vi.csv</code>), so open this page where the fonts are installed to see the direction as intended. The line at the foot of each block is the diacritic check — if it mixes two typefaces, the family has no Vietnamese subset.</p>
+</header>
+<main class="directions">
+<section class="direction" data-direction="man-page" data-axes="temperature=pure · contrast=loud · type-genre=monospace · density=compact · shape=square">
+    <header class="direction-head">
+      <h2>man-page</h2>
+    </header>
+    <p class="axes">temperature=pure · contrast=loud · type-genre=monospace · density=compact · shape=square · ground-tint adds no chroma on pure (there is no hue to tint toward)</p>
+    <div class="blocks">
+      <h3>Project brief — homepage</h3>
+      <p class="lead">Pham Thanh Chung (Technical Lead / Senior Backend Architect, 12+ years ) has no personal web presence today — no homepage, blog, or project showcase . He needs one public place that serves recruiters, freelance / consulting clients, and technical readers, and that collects his personal projects .</p>
+      <p><button type="button">Get in touch</button></p>
+      <div class="fields">
+      <div class="field" data-state="default">
+        <p class="state">default</p>
+        <label for="man-page-field-default">Email</label>
+        <input id="man-page-field-default" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Sẵn sàng nhập</p>
+      </div>
+      <div class="field" data-state="hover">
+        <p class="state">hover</p>
+        <label for="man-page-field-hover">Email</label>
+        <input id="man-page-field-hover" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Trỏ chuột lên trên</p>
+      </div>
+      <div class="field" data-state="focus-visible">
+        <p class="state">focus-visible</p>
+        <label for="man-page-field-focus-visible">Email</label>
+        <input id="man-page-field-focus-visible" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Tiêu điểm bàn phím</p>
+      </div>
+      <div class="field" data-state="active">
+        <p class="state">active</p>
+        <label for="man-page-field-active">Email</label>
+        <input id="man-page-field-active" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Đang nhấn</p>
+      </div>
+      <div class="field" data-state="disabled">
+        <p class="state">disabled</p>
+        <label for="man-page-field-disabled">Email</label>
+        <input id="man-page-field-disabled" name="email" type="email" placeholder="ban@xuong.vn" disabled>
+        <p class="hint">Không cho sửa</p>
+      </div>
+      <div class="field" data-state="loading">
+        <p class="state">loading</p>
+        <label for="man-page-field-loading">Email</label>
+        <input id="man-page-field-loading" name="email" type="email" placeholder="ban@xuong.vn" aria-busy="true">
+        <p class="hint">Đang kiểm tra…</p>
+      </div>
+      <div class="field" data-state="empty">
+        <p class="state">empty</p>
+        <label for="man-page-field-empty">Email</label>
+        <input id="man-page-field-empty" name="email" type="email" placeholder="ban@xuong.vn" placeholder="Chưa có gì">
+        <p class="hint">Chưa có gì</p>
+      </div>
+      <div class="field" data-state="error">
+        <p class="state">error</p>
+        <label for="man-page-field-error">Email</label>
+        <input id="man-page-field-error" name="email" type="email" placeholder="ban@xuong.vn" aria-invalid="true" value="ban@">
+        <p class="hint">Email chưa đúng</p>
+      </div>
+      </div>
+      <table class="data">
+        <caption>Ba lịch gần nhất</caption>
+        <thead><tr><th>Xe</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td>Honda Vision</td><td>2026-11-25</td><td>Đã xong</td></tr>
+          <tr><td>Toyota Vios</td><td>2026-11-26</td><td>Đang làm</td></tr>
+        </tbody>
+      </table>
+      <p class="diacritics">ĐẶC BIỆT · xưởng · nghiệp · Ỷ</p>
+    </div>
+  </section>
+<section class="direction" data-direction="technical-book" data-axes="temperature=warm · contrast=quiet · type-genre=serif · density=airy · shape=soft">
+    <header class="direction-head">
+      <h2>technical-book</h2>
+    </header>
+    <p class="axes">temperature=warm · contrast=quiet · type-genre=serif · density=airy · shape=soft</p>
+    <div class="blocks">
+      <h3>Project brief — homepage</h3>
+      <p class="lead">Pham Thanh Chung (Technical Lead / Senior Backend Architect, 12+ years ) has no personal web presence today — no homepage, blog, or project showcase . He needs one public place that serves recruiters, freelance / consulting clients, and technical readers, and that collects his personal projects .</p>
+      <p><button type="button">Get in touch</button></p>
+      <div class="fields">
+      <div class="field" data-state="default">
+        <p class="state">default</p>
+        <label for="technical-book-field-default">Email</label>
+        <input id="technical-book-field-default" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Sẵn sàng nhập</p>
+      </div>
+      <div class="field" data-state="hover">
+        <p class="state">hover</p>
+        <label for="technical-book-field-hover">Email</label>
+        <input id="technical-book-field-hover" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Trỏ chuột lên trên</p>
+      </div>
+      <div class="field" data-state="focus-visible">
+        <p class="state">focus-visible</p>
+        <label for="technical-book-field-focus-visible">Email</label>
+        <input id="technical-book-field-focus-visible" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Tiêu điểm bàn phím</p>
+      </div>
+      <div class="field" data-state="active">
+        <p class="state">active</p>
+        <label for="technical-book-field-active">Email</label>
+        <input id="technical-book-field-active" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Đang nhấn</p>
+      </div>
+      <div class="field" data-state="disabled">
+        <p class="state">disabled</p>
+        <label for="technical-book-field-disabled">Email</label>
+        <input id="technical-book-field-disabled" name="email" type="email" placeholder="ban@xuong.vn" disabled>
+        <p class="hint">Không cho sửa</p>
+      </div>
+      <div class="field" data-state="loading">
+        <p class="state">loading</p>
+        <label for="technical-book-field-loading">Email</label>
+        <input id="technical-book-field-loading" name="email" type="email" placeholder="ban@xuong.vn" aria-busy="true">
+        <p class="hint">Đang kiểm tra…</p>
+      </div>
+      <div class="field" data-state="empty">
+        <p class="state">empty</p>
+        <label for="technical-book-field-empty">Email</label>
+        <input id="technical-book-field-empty" name="email" type="email" placeholder="ban@xuong.vn" placeholder="Chưa có gì">
+        <p class="hint">Chưa có gì</p>
+      </div>
+      <div class="field" data-state="error">
+        <p class="state">error</p>
+        <label for="technical-book-field-error">Email</label>
+        <input id="technical-book-field-error" name="email" type="email" placeholder="ban@xuong.vn" aria-invalid="true" value="ban@">
+        <p class="hint">Email chưa đúng</p>
+      </div>
+      </div>
+      <table class="data">
+        <caption>Ba lịch gần nhất</caption>
+        <thead><tr><th>Xe</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td>Honda Vision</td><td>2026-11-25</td><td>Đã xong</td></tr>
+          <tr><td>Toyota Vios</td><td>2026-11-26</td><td>Đang làm</td></tr>
+        </tbody>
+      </table>
+      <p class="diacritics">ĐẶC BIỆT · xưởng · nghiệp · Ỷ</p>
+    </div>
+  </section>
+<section class="direction" data-direction="system-diagram" data-axes="temperature=cool · contrast=measured · type-genre=sans-serif · density=regular · shape=round">
+    <header class="direction-head">
+      <h2>system-diagram</h2>
+    </header>
+    <p class="axes">temperature=cool · contrast=measured · type-genre=sans-serif · density=regular · shape=round</p>
+    <div class="blocks">
+      <h3>Project brief — homepage</h3>
+      <p class="lead">Pham Thanh Chung (Technical Lead / Senior Backend Architect, 12+ years ) has no personal web presence today — no homepage, blog, or project showcase . He needs one public place that serves recruiters, freelance / consulting clients, and technical readers, and that collects his personal projects .</p>
+      <p><button type="button">Get in touch</button></p>
+      <div class="fields">
+      <div class="field" data-state="default">
+        <p class="state">default</p>
+        <label for="system-diagram-field-default">Email</label>
+        <input id="system-diagram-field-default" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Sẵn sàng nhập</p>
+      </div>
+      <div class="field" data-state="hover">
+        <p class="state">hover</p>
+        <label for="system-diagram-field-hover">Email</label>
+        <input id="system-diagram-field-hover" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Trỏ chuột lên trên</p>
+      </div>
+      <div class="field" data-state="focus-visible">
+        <p class="state">focus-visible</p>
+        <label for="system-diagram-field-focus-visible">Email</label>
+        <input id="system-diagram-field-focus-visible" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Tiêu điểm bàn phím</p>
+      </div>
+      <div class="field" data-state="active">
+        <p class="state">active</p>
+        <label for="system-diagram-field-active">Email</label>
+        <input id="system-diagram-field-active" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Đang nhấn</p>
+      </div>
+      <div class="field" data-state="disabled">
+        <p class="state">disabled</p>
+        <label for="system-diagram-field-disabled">Email</label>
+        <input id="system-diagram-field-disabled" name="email" type="email" placeholder="ban@xuong.vn" disabled>
+        <p class="hint">Không cho sửa</p>
+      </div>
+      <div class="field" data-state="loading">
+        <p class="state">loading</p>
+        <label for="system-diagram-field-loading">Email</label>
+        <input id="system-diagram-field-loading" name="email" type="email" placeholder="ban@xuong.vn" aria-busy="true">
+        <p class="hint">Đang kiểm tra…</p>
+      </div>
+      <div class="field" data-state="empty">
+        <p class="state">empty</p>
+        <label for="system-diagram-field-empty">Email</label>
+        <input id="system-diagram-field-empty" name="email" type="email" placeholder="ban@xuong.vn" placeholder="Chưa có gì">
+        <p class="hint">Chưa có gì</p>
+      </div>
+      <div class="field" data-state="error">
+        <p class="state">error</p>
+        <label for="system-diagram-field-error">Email</label>
+        <input id="system-diagram-field-error" name="email" type="email" placeholder="ban@xuong.vn" aria-invalid="true" value="ban@">
+        <p class="hint">Email chưa đúng</p>
+      </div>
+      </div>
+      <table class="data">
+        <caption>Ba lịch gần nhất</caption>
+        <thead><tr><th>Xe</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td>Honda Vision</td><td>2026-11-25</td><td>Đã xong</td></tr>
+          <tr><td>Toyota Vios</td><td>2026-11-26</td><td>Đang làm</td></tr>
+        </tbody>
+      </table>
+      <p class="diacritics">ĐẶC BIỆT · xưởng · nghiệp · Ỷ</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -20,7 +20,7 @@ Generated from story frontmatter — run `node .agents/scripts/verify-docs.mjs -
 <!-- cpt:epic-stories -->
 | Id | Title | Priority | Size | Status | Depends on | AC |
 |---|---|---|---|---|---|---|
-| [US-BLOG-001](US-BLOG-001-read-a-post.md) | Publish a Markdown post and read it at its own URL | P1 | M | ready | US-FND-003 | 0/8 |
+| [US-BLOG-001](US-BLOG-001-read-a-post.md) | Publish a Markdown post and read it at its own URL | P1 | M | done | US-FND-003 | 8/8 |
 | [US-BLOG-002](US-BLOG-002-blog-list.md) | Browse all published posts at /blog | P1 | S | ready | US-BLOG-001 | 0/4 |
 | [US-BLOG-003](US-BLOG-003-tag-pages.md) | Browse posts by tag | P2 | M | ready | US-BLOG-002 | 0/5 |
 | [US-BLOG-004](US-BLOG-004-rss-feed.md) | Subscribe to the blog by RSS | P2 | S | ready | US-BLOG-001 | 0/4 |

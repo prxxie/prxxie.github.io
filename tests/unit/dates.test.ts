@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPeriod } from "../../src/lib/dates";
+import { formatDate, formatPeriod } from "../../src/lib/dates";
 
 describe("formatPeriod", () => {
   it("renders a null end as Present (AC2)", () => {
@@ -13,5 +13,11 @@ describe("formatPeriod", () => {
   it("formats January and December", () => {
     expect(formatPeriod("2013-06", "2018-02")).toBe("Jun 2013 – Feb 2018");
     expect(formatPeriod("2000-01", "2000-12")).toBe("Jan 2000 – Dec 2000");
+  });
+});
+
+describe("formatDate (AC8)", () => {
+  it("formats a UTC date as en-GB '12 Dec 2026'", () => {
+    expect(formatDate(new Date(Date.UTC(2026, 11, 12)))).toBe("12 Dec 2026");
   });
 });

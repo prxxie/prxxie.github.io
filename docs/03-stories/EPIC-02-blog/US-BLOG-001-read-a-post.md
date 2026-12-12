@@ -2,7 +2,7 @@
 id: US-BLOG-001
 title: Publish a Markdown post and read it at its own URL
 epic: EPIC-02-blog
-status: ready
+status: done
 priority: P1
 size: M
 depends_on: [US-FND-003]
@@ -33,14 +33,14 @@ Introduces the `blog` content collection and its schema, the published/draft rul
 
 | # | Given | When | Then | Done |
 |---|-------|------|------|------|
-| AC1 | `postSchema` exported from `src/content/schemas.ts` | It parses `{ title: "T", description: "D", pubDate: "2026-12-12" }` | It succeeds with `tags: []` and `draft: false` | [ ] |
-| AC2 | `postSchema` | It parses, one at a time: no `title`; a 121-char `title`; a 201-char `description`; `tags: ["Astro"]`; `tags: ["a", "a"]`; `updatedDate` before `pubDate` | Each fails | [ ] |
-| AC3 | A file in `src/content/blog/` whose name is not kebab-case (e.g. `My Post.md`) | `pnpm test` runs | `tests/unit/content-files.test.ts` fails naming the file | [ ] |
-| AC4 | A published post `hello-astro.md` (fixture) | `pnpm build` runs | `dist/blog/hello-astro/index.html` exists with `<h1>` = title, `<time datetime="2026-12-12">12 Dec 2026</time>`, the tags as text, the rendered Markdown body, and `og:type` `article` | [ ] |
-| AC5 | A post with `updatedDate: 2026-12-20` | The page is built | It also shows `Updated 20 Dec 2026` | [ ] |
-| AC6 | `isPublished(post)` and `visiblePosts(posts, { includeDrafts })` in `src/lib/posts.ts` | Called with one draft and one published post | `isPublished` is false for the draft; `visiblePosts(…, { includeDrafts: false })` returns only the published one; `{ includeDrafts: true }` returns both | [ ] |
-| AC7 | A post with `draft: true` | `pnpm build` runs | No page for it exists under `dist/blog/`; with `pnpm dev` its page is served | [ ] |
-| AC8 | `formatDate(date)` in `src/lib/dates.ts` | Called with `2026-12-12` | Returns `12 Dec 2026` (`en-GB`, UTC) | [ ] |
+| AC1 | `postSchema` exported from `src/content/schemas.ts` | It parses `{ title: "T", description: "D", pubDate: "2026-12-12" }` | It succeeds with `tags: []` and `draft: false` | [x] |
+| AC2 | `postSchema` | It parses, one at a time: no `title`; a 121-char `title`; a 201-char `description`; `tags: ["Astro"]`; `tags: ["a", "a"]`; `updatedDate` before `pubDate` | Each fails | [x] |
+| AC3 | A file in `src/content/blog/` whose name is not kebab-case (e.g. `My Post.md`) | `pnpm test` runs | `tests/unit/content-files.test.ts` fails naming the file | [x] |
+| AC4 | A published post `hello-astro.md` (fixture) | `pnpm build` runs | `dist/blog/hello-astro/index.html` exists with `<h1>` = title, `<time datetime="2026-12-12">12 Dec 2026</time>`, the tags as text, the rendered Markdown body, and `og:type` `article` | [x] |
+| AC5 | A post with `updatedDate: 2026-12-20` | The page is built | It also shows `Updated 20 Dec 2026` | [x] |
+| AC6 | `isPublished(post)` and `visiblePosts(posts, { includeDrafts })` in `src/lib/posts.ts` | Called with one draft and one published post | `isPublished` is false for the draft; `visiblePosts(…, { includeDrafts: false })` returns only the published one; `{ includeDrafts: true }` returns both | [x] |
+| AC7 | A post with `draft: true` | `pnpm build` runs | No page for it exists under `dist/blog/`; with `pnpm dev` its page is served | [x] |
+| AC8 | `formatDate(date)` in `src/lib/dates.ts` | Called with `2026-12-12` | Returns `12 Dec 2026` (`en-GB`, UTC) | [x] |
 
 ## 4. Contract
 
@@ -69,6 +69,8 @@ Post fields and rules: [architecture.md § Post](../../01-overview/architecture.
 Unit: `tests/unit/content-schema.test.ts` (AC1, AC2), `tests/unit/content-files.test.ts` (AC3),
 `tests/unit/posts.test.ts` (AC6), `tests/unit/dates.test.ts` (AC8). AC4, AC5, AC7 by building a fixture post and
 reading `dist/`.
+
+Red: tests/unit/content-schema.test.ts::postSchema and tests/unit/posts.test.ts::visiblePosts failed before implementation (missing modules); tests/unit/dates.test.ts::formatDate failed (not exported); tests/unit/content-files.test.ts::content-files oracle proven against a temporary 'My Post.md' fixture (failed naming it, fixture removed). All green after (32 passed).
 
 ## 9. Open questions
 

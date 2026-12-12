@@ -37,7 +37,11 @@ pnpm as package manager, Node 24 LTS; no UI framework and no CSS framework.
 | Link check | Own script `scripts/check-links.mjs` over `dist/` (internal links only) — no extra dependency | — |
 
 Dependencies allowed by this ADR: `astro`, `@astrojs/sitemap`, `@astrojs/rss`, `@astrojs/check`, `typescript`,
-`vitest`. Any other dependency needs the owner's approval (AGENTS.md hard rule 6).
+`vitest`, `zod`. Any other dependency needs the owner's approval (AGENTS.md hard rule 6).
+
+Amendment 2026-12-12 (US-BLOG-001): `zod` added to the allowed list. The Decision table above already selects
+"zod schemas" for content collections; Astro 7 no longer re-exports `z` from `astro:content`, so the schema
+module imports `zod` directly (same 4.6.7 Astro bundles). Flagged to the owner in the US-BLOG-001 report.
 
 ## Options considered
 

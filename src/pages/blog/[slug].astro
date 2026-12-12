@@ -24,7 +24,15 @@ const isoDay = (d: Date) => d.toISOString().slice(0, 10);
     </p>
     {
       post.data.tags.length > 0 && (
-        <p class="meta">Tags: {post.data.tags.join(", ")}</p>
+        <p class="meta">
+          Tags:{" "}
+          {post.data.tags.map((tag, i) => (
+            <>
+              {i > 0 && ", "}
+              <a href={`/blog/tags/${tag}/`}>{tag}</a>
+            </>
+          ))}
+        </p>
       )
     }
     <Content />

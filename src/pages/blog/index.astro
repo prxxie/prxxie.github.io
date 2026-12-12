@@ -28,7 +28,17 @@ const posts = sortPosts(
               <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>
                 {formatDate(post.data.pubDate)}
               </time>
-              {post.data.tags.length > 0 && <> · {post.data.tags.join(", ")}</>}
+              {post.data.tags.length > 0 && (
+                <>
+                  {" · "}
+                  {post.data.tags.map((tag, i) => (
+                    <>
+                      {i > 0 && ", "}
+                      <a href={`/blog/tags/${tag}/`}>{tag}</a>
+                    </>
+                  ))}
+                </>
+              )}
             </p>
             <p>{post.data.description}</p>
           </li>

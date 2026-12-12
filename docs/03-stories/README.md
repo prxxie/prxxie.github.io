@@ -5,9 +5,9 @@ Lite tier: no delivery plan; the order below is the plan. One story at a time pe
 <!-- cpt:stats -->
 | Stories | Done | In progress | Ready | Blocked | Draft | Closed |
 |---|---|---|---|---|---|---|
-| 15 | 7 | 0 | 8 | 0 | 0 | 0 |
+| 15 | 8 | 0 | 7 | 0 | 0 | 0 |
 
-AC met 40/75 (53.3%)
+AC met 45/75 (60.0%)
 Open questions: **Open: 4 · Blocking: 0 · Answered: 0 · Withdrawn: 0**
 <!-- /cpt:stats -->
 
@@ -16,7 +16,7 @@ Open questions: **Open: 4 · Blocking: 0 · Answered: 0 · Withdrawn: 0**
 |---|---|---|---|---|---|
 | [EPIC-00-foundation](EPIC-00-foundation/README.md) | FND | Foundation | 3 | 3 | 0 |
 | [EPIC-01-about](EPIC-01-about/README.md) | ABOUT | About and portfolio | 2 | 2 | 0 |
-| [EPIC-02-blog](EPIC-02-blog/README.md) | BLOG | Blog | 5 | 2 | 0 |
+| [EPIC-02-blog](EPIC-02-blog/README.md) | BLOG | Blog | 5 | 3 | 0 |
 | [EPIC-03-projects](EPIC-03-projects/README.md) | PROJ | Personal projects | 2 | 0 | 0 |
 | [EPIC-04-discoverability](EPIC-04-discoverability/README.md) | SEO | Discoverability and quality | 3 | 0 | 0 |
 <!-- /cpt:epics -->

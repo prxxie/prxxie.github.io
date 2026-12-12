@@ -20,7 +20,7 @@ Generated from story frontmatter — run `node .agents/scripts/verify-docs.mjs -
 <!-- cpt:epic-stories -->
 | Id | Title | Priority | Size | Status | Depends on | AC |
 |---|---|---|---|---|---|---|
-| [US-ABOUT-001](US-ABOUT-001-about-page-timeline.md) | Show my profile, skills and experience timeline on the about page | P1 | M | ready | US-FND-003 | 0/7 |
+| [US-ABOUT-001](US-ABOUT-001-about-page-timeline.md) | Show my profile, skills and experience timeline on the about page | P1 | M | done | US-FND-003 | 7/7 |
 | [US-ABOUT-002](US-ABOUT-002-home-intro.md) | Introduce me on the home page | P1 | S | ready | US-ABOUT-001 | 0/3 |
 <!-- /cpt:epic-stories -->
 

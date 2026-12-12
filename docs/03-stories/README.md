@@ -5,16 +5,16 @@ Lite tier: no delivery plan; the order below is the plan. One story at a time pe
 <!-- cpt:stats -->
 | Stories | Done | In progress | Ready | Blocked | Draft | Closed |
 |---|---|---|---|---|---|---|
-| 15 | 2 | 0 | 13 | 0 | 0 | 0 |
+| 15 | 3 | 0 | 12 | 0 | 0 | 0 |
 
-AC met 10/75 (13.3%)
+AC met 18/75 (24.0%)
 Open questions: **Open: 4 · Blocking: 0 · Answered: 0 · Withdrawn: 0**
 <!-- /cpt:stats -->
 
 <!-- cpt:epics -->
 | Epic | Code | Title | Stories | Done | Blocked |
 |---|---|---|---|---|---|
-| [EPIC-00-foundation](EPIC-00-foundation/README.md) | FND | Foundation | 3 | 2 | 0 |
+| [EPIC-00-foundation](EPIC-00-foundation/README.md) | FND | Foundation | 3 | 3 | 0 |
 | [EPIC-01-about](EPIC-01-about/README.md) | ABOUT | About and portfolio | 2 | 0 | 0 |
 | [EPIC-02-blog](EPIC-02-blog/README.md) | BLOG | Blog | 5 | 0 | 0 |
 | [EPIC-03-projects](EPIC-03-projects/README.md) | PROJ | Personal projects | 2 | 0 | 0 |

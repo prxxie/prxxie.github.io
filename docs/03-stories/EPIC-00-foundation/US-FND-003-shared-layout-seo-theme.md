@@ -2,7 +2,7 @@
 id: US-FND-003
 title: Give every page the shared layout, SEO head, light and dark theme, and a 404 page
 epic: EPIC-00-foundation
-status: ready
+status: done
 priority: P0
 size: M
 depends_on: [US-FND-001]
@@ -38,14 +38,14 @@ NFR-09.
 
 | # | Given | When | Then | Done |
 |---|-------|------|------|------|
-| AC1 | `buildSeo({ title, description, path, type }, site)` in `src/lib/seo.ts` | Called with `{ title: "About", description: "d", path: "/about/", type: "website" }` and `https://prxxie.github.io` | Returns document title `About — Pham Thanh Chung`, canonical `https://prxxie.github.io/about/`, `og:url` equal to the canonical, `og:type` `website` | [ ] |
-| AC2 | `buildSeo` | Called with `title: null` (home page) and path `/` | Document title is `Pham Thanh Chung`, canonical `https://prxxie.github.io/` (US-ABOUT-002 sets the home title) | [ ] |
-| AC3 | Any built page | Its HTML is read | It has `<html lang="en">`, one `<title>`, `meta name="description"`, `link rel="canonical"`, `og:title`, `og:description`, `og:url`, `og:type`, and a "Skip to content" link as the first focusable element | [ ] |
-| AC4 | Any built page | Its header and footer are read | Header nav lists the entries of `src/lib/nav.ts` (this story: Home `/`), the current page's link has `aria-current="page"`; footer has `mailto:it.chungpt1291@gmail.com` and `https://github.com/prxxie`, and no phone number or LinkedIn link | [ ] |
-| AC5 | `resolveTheme(stored, prefersDark)` in `src/lib/theme.ts` | Called with `(null, true)`, `(null, false)`, `("light", true)`, `("dark", false)`, `("bogus", true)` | Returns `dark`, `light`, `light`, `dark`, `dark` | [ ] |
-| AC6 | A page in the browser with no stored theme | The theme toggle is pressed, then the page is reloaded | The theme flips, `localStorage.theme` holds the new value, the reloaded page shows it with no flash of the other theme, and the toggle has an accessible name and visible focus | [ ] |
-| AC7 | The built site | `/does-not-exist` is requested from `pnpm preview` | `dist/404.html` is served with heading "Page not found", the header nav, and a link to `/` | [ ] |
-| AC8 | Any page in the browser | `document.cookie` is read after load and after using the toggle | It is the empty string | [ ] |
+| AC1 | `buildSeo({ title, description, path, type }, site)` in `src/lib/seo.ts` | Called with `{ title: "About", description: "d", path: "/about/", type: "website" }` and `https://prxxie.github.io` | Returns document title `About — Pham Thanh Chung`, canonical `https://prxxie.github.io/about/`, `og:url` equal to the canonical, `og:type` `website` | [x] |
+| AC2 | `buildSeo` | Called with `title: null` (home page) and path `/` | Document title is `Pham Thanh Chung`, canonical `https://prxxie.github.io/` (US-ABOUT-002 sets the home title) | [x] |
+| AC3 | Any built page | Its HTML is read | It has `<html lang="en">`, one `<title>`, `meta name="description"`, `link rel="canonical"`, `og:title`, `og:description`, `og:url`, `og:type`, and a "Skip to content" link as the first focusable element | [x] |
+| AC4 | Any built page | Its header and footer are read | Header nav lists the entries of `src/lib/nav.ts` (this story: Home `/`), the current page's link has `aria-current="page"`; footer has `mailto:it.chungpt1291@gmail.com` and `https://github.com/prxxie`, and no phone number or LinkedIn link | [x] |
+| AC5 | `resolveTheme(stored, prefersDark)` in `src/lib/theme.ts` | Called with `(null, true)`, `(null, false)`, `("light", true)`, `("dark", false)`, `("bogus", true)` | Returns `dark`, `light`, `light`, `dark`, `dark` | [x] |
+| AC6 | A page in the browser with no stored theme | The theme toggle is pressed, then the page is reloaded | The theme flips, `localStorage.theme` holds the new value, the reloaded page shows it with no flash of the other theme, and the toggle has an accessible name and visible focus | [x] |
+| AC7 | The built site | `/does-not-exist` is requested from `pnpm preview` | `dist/404.html` is served with heading "Page not found", the header nav, and a link to `/` | [x] |
+| AC8 | Any page in the browser | `document.cookie` is read after load and after using the toggle | It is the empty string | [x] |
 
 ## 4. Contract
 
@@ -53,7 +53,9 @@ NFR-09.
   (default `website`).
 - `src/lib/nav.ts`: `export const nav: { label: string; href: string }[]`.
 - Internal URLs end with `/` (Astro's default directory build format) [inferred].
-- Theme: `data-theme="light|dark"` on `<html>`, set by an inline script in `<head>` before first paint.
+- Theme: `data-theme="light|dark"` on `<html>`, set by an inline script in `<head>` before first paint
+  when a stored choice exists; with none stored the attribute stays absent and the tokens follow
+  `prefers-color-scheme` (US-FND-003 as shipped — see review).
 
 ## 5. Rules and edge cases
 
@@ -73,6 +75,9 @@ NFR-09.
 
 Unit: `tests/unit/seo.test.ts` (AC1, AC2), `tests/unit/theme.test.ts` (AC5). AC3, AC4 by reading `dist/` HTML in a test
 or the review; AC6–AC8 in the browser pass (cpt-stack-browser-verify).
+
+Red: tests/unit/seo.test.ts::buildSeo and tests/unit/theme.test.ts::resolveTheme failed before implementation —
+`Cannot find module '../../src/lib/seo'` / `'../../src/lib/theme'` (2 failed suites); green after (7 lib tests).
 
 ## 9. Open questions
 

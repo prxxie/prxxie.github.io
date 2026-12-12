@@ -1,0 +1,119 @@
+---
+import "../styles/tokens.css";
+import "../styles/fonts.css";
+import "../styles/global.css";
+import { nav } from "../lib/nav";
+import { buildSeo } from "../lib/seo";
+
+interface Props {
+  title: string | null;
+  description: string;
+  type?: "website" | "article";
+}
+
+const { title, description, type = "website" } = Astro.props;
+const seo = buildSeo(
+  { title, description, path: Astro.url.pathname, type },
+  Astro.site?.href ?? "",
+);
+const pathname = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.ogDescription} />
+    <link rel="canonical" href={seo.canonical} />
+    <meta property="og:title" content={seo.ogTitle} />
+    <meta property="og:description" content={seo.ogDescription} />
+    <meta property="og:url" content={seo.ogUrl} />
+    <meta property="og:type" content={seo.ogType} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Only a stored choice sets data-theme (before first paint, so no flash).
+      // With nothing stored the attribute stays absent and the tokens follow
+      // prefers-color-scheme live via the media query in tokens.css.
+      try {
+        var storedTheme = localStorage.getItem("theme");
+        if (storedTheme === "light" || storedTheme === "dark") {
+          document.documentElement.dataset.theme = storedTheme;
+        }
+      } catch {
+        // Storage unavailable: fall back to the system preference via CSS.
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          {
+            nav.map((entry) => (
+              <li>
+                <a
+                  href={entry.href}
+                  aria-current={isCurrent(entry.href) ? "page" : undefined}
+                >
+                  {entry.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <button
+        id="theme-toggle"
+        class="theme-toggle"
+        type="button"
+        aria-label="Switch to dark theme"
+      >
+        <span id="theme-toggle-label">Switch to dark theme</span>
+      </button>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>
+        <a href="mailto:it.chungpt1291@gmail.com">it.chungpt1291@gmail.com</a>
+        <a href="https://github.com/prxxie">github.com/prxxie</a>
+      </p>
+    </footer>
+    <script>
+      const toggle = document.getElementById("theme-toggle");
+      const toggleLabel = document.getElementById("theme-toggle-label");
+
+      function effectiveTheme() {
+        const attr = document.documentElement.dataset.theme;
+        if (attr === "light" || attr === "dark") return attr;
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+
+      function syncToggleLabel() {
+        if (!toggle || !toggleLabel) return;
+        const next = effectiveTheme() === "dark" ? "light" : "dark";
+        const text = `Switch to ${next} theme`;
+        toggle.setAttribute("aria-label", text);
+        toggleLabel.textContent = text;
+      }
+
+      syncToggleLabel();
+      toggle?.addEventListener("click", () => {
+        const next = effectiveTheme() === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem("theme", next);
+        } catch {
+          // Storage unavailable (private mode): the toggle still flips this page.
+        }
+        syncToggleLabel();
+      });
+    </script>
+  </body>
+</html>

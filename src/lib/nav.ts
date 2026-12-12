@@ -1,0 +1,2 @@
+/** Header navigation, in display order. Each page story adds its entry. */
+export const nav: { label: string; href: string }[] = [{ label: "Home", href: "/" }];

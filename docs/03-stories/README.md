@@ -5,9 +5,9 @@ Lite tier: no delivery plan; the order below is the plan. One story at a time pe
 <!-- cpt:stats -->
 | Stories | Done | In progress | Ready | Blocked | Draft | Closed |
 |---|---|---|---|---|---|---|
-| 15 | 1 | 0 | 14 | 0 | 0 | 0 |
+| 15 | 1 | 1 | 13 | 0 | 0 | 0 |
 
-AC met 7/75 (9.3%)
+AC met 8/75 (10.7%)
 Open questions: **Open: 4 · Blocking: 0 · Answered: 0 · Withdrawn: 0**
 <!-- /cpt:stats -->
 

@@ -1,0 +1,19 @@
+---
+/**
+ * Cloudflare Web Analytics beacon (US-SEO-002, ADR-0003).
+ * Renders the dashboard snippet only when PUBLIC_CF_BEACON_TOKEN is set at
+ * build time; the token is a public analytics id (a GitHub repository
+ * variable), not a secret, and the beacon sets no cookie.
+ */
+const token = import.meta.env.PUBLIC_CF_BEACON_TOKEN as string | undefined;
+---
+
+{
+  token && (
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={JSON.stringify({ token })}
+    />
+  )
+}

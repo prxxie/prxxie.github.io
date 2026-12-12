@@ -2,6 +2,7 @@
 import "../styles/tokens.css";
 import "../styles/fonts.css";
 import "../styles/global.css";
+import AnalyticsBeacon from "../components/AnalyticsBeacon.astro";
 import { nav } from "../lib/nav";
 import { buildSeo } from "../lib/seo";
 
@@ -117,5 +118,6 @@ const isCurrent = (href: string) =>
         syncToggleLabel();
       });
     </script>
+    <AnalyticsBeacon />
   </body>
 </html>

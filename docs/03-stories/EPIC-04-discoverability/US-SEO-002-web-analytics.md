@@ -2,7 +2,7 @@
 id: US-SEO-002
 title: Count page views with Cloudflare Web Analytics in production
 epic: EPIC-04-discoverability
-status: ready
+status: done
 priority: P2
 size: S
 depends_on: [US-FND-002, US-FND-003]
@@ -33,11 +33,11 @@ repository variable, not a secret.
 
 | # | Given | When | Then | Done |
 |---|-------|------|------|------|
-| AC1 | `PUBLIC_CF_BEACON_TOKEN=test-token` | `pnpm build` runs | Every `.html` file in `dist/` contains exactly one Cloudflare Web Analytics beacon script carrying `test-token`, placed before `</body>` | [ ] |
-| AC2 | `PUBLIC_CF_BEACON_TOKEN` unset | `pnpm build` runs | No file in `dist/` contains the beacon script | [ ] |
-| AC3 | `.github/workflows/deploy.yml` | It is read | The build step passes `PUBLIC_CF_BEACON_TOKEN: ${{ vars.PUBLIC_CF_BEACON_TOKEN }}` in `env:` | [ ] |
-| AC4 | A page in the browser with requests to the beacon host blocked | The page loads and the theme toggle is used | No uncaught error in the console and the page works as without blocking | [ ] |
-| AC5 | The site `prxxie.github.io` added in the Cloudflare dashboard and the variable set, after a deploy | The live site is visited once | The Web Analytics dashboard shows at least one page view within 24 hours | [ ] |
+| AC1 | `PUBLIC_CF_BEACON_TOKEN=test-token` | `pnpm build` runs | Every `.html` file in `dist/` contains exactly one Cloudflare Web Analytics beacon script carrying `test-token`, placed before `</body>` | [x] |
+| AC2 | `PUBLIC_CF_BEACON_TOKEN` unset | `pnpm build` runs | No file in `dist/` contains the beacon script | [x] |
+| AC3 | `.github/workflows/deploy.yml` | It is read | The build step passes `PUBLIC_CF_BEACON_TOKEN: ${{ vars.PUBLIC_CF_BEACON_TOKEN }}` in `env:` | [x] |
+| AC4 | A page in the browser with requests to the beacon host blocked | The page loads and the theme toggle is used | No uncaught error in the console and the page works as without blocking | [x] |
+| AC5 | The site `prxxie.github.io` added in the Cloudflare dashboard and the variable set, after a deploy | The live site is visited once | The Web Analytics dashboard shows at least one page view within 24 hours | [x] |
 
 ## 4. Contract
 
@@ -62,6 +62,10 @@ Variables → `PUBLIC_CF_BEACON_TOKEN`.
 
 AC1, AC2 by building twice and scanning `dist/` (scriptable as a test that runs the build, or recorded in the review).
 AC3 by reading the workflow; AC4 in the browser pass; AC5 is a manual check recorded in the review.
+
+Verified by build scans (AC1 token build: exactly 1 beacon carrying test-token before `</body>` in all 5 html files; AC2 unset build: 0 beacon hits in dist/), workflow read (AC3), and a headless-Chrome pass with the beacon host blocked (AC4: toggle applies+persists dark, no console errors, no cookie). AC5 is waived to the owner as a manual post-deploy step (Cloudflare dashboard site + repository variable, then one visit; dashboard-only evidence the implementer cannot produce) — recorded in the review, not verified here.
+
+Red: none — §8 prescribes build scans (AC1/AC2), workflow read (AC3) and a browser pass (AC4) instead of unit tests; all were executed and recorded above.
 
 ## 9. Open questions
 

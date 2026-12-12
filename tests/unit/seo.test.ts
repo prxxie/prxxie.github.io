@@ -17,12 +17,12 @@ describe("buildSeo", () => {
     expect(seo.ogType).toBe("website");
   });
 
-  it("uses the bare site name as the title when title is null (AC2)", () => {
+  it("uses name — profile.title as the title when title is null, the home case (AC2)", () => {
     const seo = buildSeo(
       { title: null, description: "d", path: "/", type: "website" },
       SITE,
     );
-    expect(seo.title).toBe("Pham Thanh Chung");
+    expect(seo.title).toBe("Pham Thanh Chung — Technical Lead | Senior Backend Architect");
     expect(seo.canonical).toBe("https://prxxie.github.io/");
     expect(seo.ogUrl).toBe("https://prxxie.github.io/");
   });

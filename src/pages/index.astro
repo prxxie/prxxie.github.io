@@ -1,16 +1,25 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { profile } from "../data/profile";
+
+const description = `${profile.summary.split(". ")[0]}.`;
 ---
 
-<BaseLayout
-  title={null}
-  description="Pham Thanh Chung — Technical Lead and Senior Backend Architect."
->
-  <h1 class="home-name">Pham Thanh Chung</h1>
+<BaseLayout title={null} description={description}>
+  <h1 class="home-name">{profile.name}</h1>
+  <p class="home-title">{profile.title}</p>
+  <p>{profile.summary}</p>
+  <p><a href="/about/">More about me</a></p>
 </BaseLayout>
 
 <style>
   .home-name {
     font-size: var(--fs-7);
+  }
+
+  .home-title {
+    color: var(--accent-text);
+    font-size: var(--fs-4);
+    font-weight: 700;
   }
 </style>

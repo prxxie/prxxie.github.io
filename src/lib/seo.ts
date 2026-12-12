@@ -1,3 +1,5 @@
+import { profile } from "../data/profile";
+
 export interface SeoInput {
   title: string | null;
   description: string;
@@ -16,11 +18,11 @@ export interface Seo {
 
 /**
  * Builds the `<head>` values for a page (US-FND-003).
- * A null title is the home page: the bare site name, no suffix (US-ABOUT-002
- * later overrides the home title through the layout, not through this helper).
+ * A null title is the home page: `<profile.name> — <profile.title>`
+ * (US-ABOUT-002 home case).
  */
 export function buildSeo(input: SeoInput, site: string): Seo {
-  const title = input.title ? `${input.title} — Pham Thanh Chung` : "Pham Thanh Chung";
+  const title = input.title ? `${input.title} — Pham Thanh Chung` : `${profile.name} — ${profile.title}`;
   const base = site.replace(/\/+$/, "");
   const path = input.path.startsWith("/") ? input.path : `/${input.path}`;
   const canonical = `${base}${path}`;

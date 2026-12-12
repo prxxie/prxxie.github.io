@@ -1,8 +1,15 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { profile } from "../data/profile";
+import { formatDate } from "../lib/dates";
+import { latestPosts, visiblePosts } from "../lib/posts";
 
 const description = `${profile.summary.split(". ")[0]}.`;
+const latest = latestPosts(
+  visiblePosts(await getCollection("blog"), { includeDrafts: import.meta.env.DEV }),
+  3,
+);
 ---
 
 <BaseLayout title={null} description={description}>
@@ -10,6 +17,31 @@ const description = `${profile.summary.split(". ")[0]}.`;
   <p class="home-title">{profile.title}</p>
   <p>{profile.summary}</p>
   <p><a href="/about/">More about me</a></p>
+  {
+    latest.length > 0 && (
+      <section aria-label="Latest posts" class="latest">
+        <h2>Latest posts</h2>
+        <ul class="post-list">
+          {latest.map((post) => (
+            <li>
+              <h3>
+                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+              </h3>
+              <p class="meta">
+                <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+              </p>
+              <p>{post.data.description}</p>
+            </li>
+          ))}
+        </ul>
+        <p>
+          <a href="/blog/">All posts</a>
+        </p>
+      </section>
+    )
+  }
 </BaseLayout>
 
 <style>
@@ -21,5 +53,23 @@ const description = `${profile.summary.split(". ")[0]}.`;
     color: var(--accent-text);
     font-size: var(--fs-4);
     font-weight: 700;
+  }
+
+  .latest {
+    margin-block-start: var(--space-8);
+  }
+
+  .post-list {
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  .post-list li {
+    margin-block-start: var(--space-7);
+  }
+
+  .meta {
+    color: var(--text-muted);
+    font-size: var(--fs-2);
   }
 </style>

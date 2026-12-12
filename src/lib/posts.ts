@@ -29,3 +29,8 @@ export function sortPosts<T extends DatedPostLike>(posts: T[]): T[] {
     return byDate !== 0 ? byDate : a.data.title.localeCompare(b.data.title);
   });
 }
+
+/** The `n` newest posts in sortPosts order (US-BLOG-005). Callers filter drafts via visiblePosts first. */
+export function latestPosts<T extends DatedPostLike>(posts: T[], n: number): T[] {
+  return sortPosts(posts).slice(0, n);
+}

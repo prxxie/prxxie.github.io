@@ -19,7 +19,7 @@ Generated from story frontmatter — run `node .agents/scripts/verify-docs.mjs -
 <!-- cpt:epic-stories -->
 | Id | Title | Priority | Size | Status | Depends on | AC |
 |---|---|---|---|---|---|---|
-| [US-PROJ-001](US-PROJ-001-projects-page.md) | Browse my personal projects at /projects | P1 | M | ready | US-FND-003 | 0/7 |
+| [US-PROJ-001](US-PROJ-001-projects-page.md) | Browse my personal projects at /projects | P1 | M | done | US-FND-003 | 7/7 |
 | [US-PROJ-002](US-PROJ-002-featured-projects-on-home.md) | Show featured projects on the home page | P2 | S | ready | US-PROJ-001, US-ABOUT-002 | 0/3 |
 <!-- /cpt:epic-stories -->
 

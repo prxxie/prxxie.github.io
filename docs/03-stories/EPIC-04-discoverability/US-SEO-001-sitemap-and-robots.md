@@ -2,7 +2,7 @@
 id: US-SEO-001
 title: Let search engines find every page through a sitemap and robots file
 epic: EPIC-04-discoverability
-status: ready
+status: done
 priority: P2
 size: S
 depends_on: [US-FND-003]
@@ -31,9 +31,9 @@ refs: [01-overview/architecture.md#routes, 04-decisions/adr/ADR-0001-astro-stati
 
 | # | Given | When | Then | Done |
 |---|-------|------|------|------|
-| AC1 | The built site | `dist/sitemap-index.xml` and the sitemap file it references are read | Every URL is absolute under `https://prxxie.github.io/`, every generated HTML page except `404` is listed, and `404` is not | [ ] |
-| AC2 | The built site | `dist/robots.txt` is read | It contains `User-agent: *`, `Allow: /` and `Sitemap: https://prxxie.github.io/sitemap-index.xml` | [ ] |
-| AC3 | `robots.txt` source | It is read | The domain is not written in it — it is generated from `site` (endpoint `src/pages/robots.txt.ts`) | [ ] |
+| AC1 | The built site | `dist/sitemap-index.xml` and the sitemap file it references are read | Every URL is absolute under `https://prxxie.github.io/`, every generated HTML page except `404` is listed, and `404` is not | [x] |
+| AC2 | The built site | `dist/robots.txt` is read | It contains `User-agent: *`, `Allow: /` and `Sitemap: https://prxxie.github.io/sitemap-index.xml` | [x] |
+| AC3 | `robots.txt` source | It is read | The domain is not written in it — it is generated from `site` (endpoint `src/pages/robots.txt.ts`) | [x] |
 
 ## 4. Contract
 
@@ -54,6 +54,8 @@ refs: [01-overview/architecture.md#routes, 04-decisions/adr/ADR-0001-astro-stati
 ## 8. Test notes
 
 AC1–AC3 by reading `dist/` after `pnpm build`; a small test may parse `robots.txt` output from the endpoint function.
+
+Red: tests/unit/robots.test.ts::robots.txt endpoint failed before implementation (GET missing from src/pages/robots.txt). Green after (53 passed). Endpoint asserts also cover AC3: a fake site (example.com) drives the Sitemap line.
 
 ## 9. Open questions
 

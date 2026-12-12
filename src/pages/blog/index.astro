@@ -1,0 +1,55 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDate } from "../../lib/dates";
+import { sortPosts, visiblePosts } from "../../lib/posts";
+
+const posts = sortPosts(
+  visiblePosts(await getCollection("blog"), { includeDrafts: import.meta.env.DEV }),
+);
+---
+
+<BaseLayout
+  title="Blog"
+  description="Posts by Pham Thanh Chung on backend architecture and engineering"
+>
+  <h1>Blog</h1>
+  {
+    posts.length === 0 ? (
+      <p>No posts yet.</p>
+    ) : (
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li>
+            <h2>
+              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+            </h2>
+            <p class="meta">
+              <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>
+                {formatDate(post.data.pubDate)}
+              </time>
+              {post.data.tags.length > 0 && <> · {post.data.tags.join(", ")}</>}
+            </p>
+            <p>{post.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .post-list {
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  .post-list li {
+    margin-block-start: var(--space-7);
+  }
+
+  .meta {
+    color: var(--text-muted);
+    font-size: var(--fs-2);
+  }
+</style>

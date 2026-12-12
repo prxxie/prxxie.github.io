@@ -102,12 +102,10 @@ docs/                ← WHAT to build (layout depends on tier; see docs/README.
 - **Stack**: Astro 7 (static output) · TypeScript strict · pnpm 10 · Node 24 LTS · GitHub Pages via GitHub Actions
   (ADR-0001, ADR-0002)
 - **Stack packs**: `cpt-stack-browser-verify` (skills `cpt-stack-<name>`; the conventions below override them)
-- **Build**: `pnpm build` (`astro build` → `dist/`) (planned — verify after US-FND-001)
+- **Build**: `pnpm build` (`astro build` → `dist/`)
 - **Test**: `pnpm test` (`vitest run`) (single test: `pnpm vitest run tests/unit/<file>.test.ts -t "<name>"`)
-  (planned — verify after US-FND-001)
-- **Lint / typecheck**: `pnpm check` (`astro check`); links: `pnpm check:links` after build (planned — verify after US-FND-001)
+- **Lint / typecheck**: `pnpm check` (`astro check`); links: `pnpm check:links` after build
 - **Run locally**: `pnpm install` then `pnpm dev` → `http://localhost:4321`; production preview `pnpm preview`
-  (planned — verify after US-FND-001)
 - **Browser pass** (cpt-stack-browser-verify): dev server `pnpm dev` → `http://localhost:4321`; seeded state: none —
   content files in the repo are the data, an empty collection shows its empty state; evidence: lite tier, no files —
   one `Browser:` line in the review

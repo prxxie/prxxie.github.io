@@ -26,3 +26,23 @@ export const postSchema = z
   });
 
 export type Post = z.infer<typeof postSchema>;
+
+/** https:// only, any host (ADR-0002): projects are deployed elsewhere, the site stores only their URLs. */
+const httpsUrl = z
+  .url()
+  .refine((url) => url.startsWith("https://"), { message: "URL must use https://" });
+
+export const projectSchema = z.object({
+  name: z.string().min(1).max(60),
+  description: z
+    .string()
+    .min(1)
+    .max(160)
+    .refine((text) => !text.includes("\n"), { message: "description must be one line" }),
+  stack: z.array(z.string().min(1)).min(1),
+  liveUrl: httpsUrl,
+  repoUrl: httpsUrl,
+  featured: z.boolean().default(false),
+});
+
+export type Project = z.infer<typeof projectSchema>;

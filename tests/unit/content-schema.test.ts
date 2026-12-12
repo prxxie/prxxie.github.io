@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { postSchema } from "../../src/content/schemas";
+import { postSchema, projectSchema } from "../../src/content/schemas";
 
 const valid = { title: "T", description: "D", pubDate: "2026-12-12" };
 
@@ -15,6 +15,37 @@ describe("postSchema (AC1)", () => {
   it("accepts an updatedDate on or after pubDate", () => {
     const parsed = postSchema.parse({ ...valid, updatedDate: "2026-12-20" });
     expect(parsed.updatedDate?.toISOString().slice(0, 10)).toBe("2026-12-20");
+  });
+});
+
+const validProject = {
+  name: "N",
+  description: "D",
+  stack: ["Astro"],
+  liveUrl: "https://x.pages.dev",
+  repoUrl: "https://github.com/prxxie/x",
+};
+
+describe("projectSchema (AC1)", () => {
+  it("parses a minimal project with featured false", () => {
+    expect(projectSchema.parse(validProject).featured).toBe(false);
+  });
+
+  it("accepts a *.workers.dev liveUrl (any https host)", () => {
+    const parsed = projectSchema.parse({ ...validProject, liveUrl: "https://x.workers.dev" });
+    expect(parsed.liveUrl).toBe("https://x.workers.dev");
+  });
+});
+
+describe("projectSchema (AC2)", () => {
+  it.each([
+    ["http liveUrl", { ...validProject, liveUrl: "http://x.pages.dev" }],
+    ["repoUrl not a URL", { ...validProject, repoUrl: "github.com/x" }],
+    ["empty stack", { ...validProject, stack: [] }],
+    ["name over 60 chars", { ...validProject, name: "x".repeat(61) }],
+    ["description over 160 chars", { ...validProject, description: "x".repeat(161) }],
+  ])("rejects %s", (_label, input) => {
+    expect(projectSchema.safeParse(input).success).toBe(false);
   });
 });
 

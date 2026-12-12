@@ -2,7 +2,7 @@
 id: US-PROJ-001
 title: Browse my personal projects at /projects
 epic: EPIC-03-projects
-status: ready
+status: done
 priority: P1
 size: M
 depends_on: [US-FND-003]
@@ -33,13 +33,13 @@ only their `https` URLs (ADR-0002). No project exists yet, so the page ships wit
 
 | # | Given | When | Then | Done |
 |---|-------|------|------|------|
-| AC1 | `projectSchema` exported from `src/content/schemas.ts` | It parses `{ name: "N", description: "D", stack: ["Astro"], liveUrl: "https://x.pages.dev", repoUrl: "https://github.com/prxxie/x" }` | It succeeds with `featured: false`; a `*.workers.dev` `liveUrl` also succeeds | [ ] |
-| AC2 | `projectSchema` | It parses, one at a time: `liveUrl: "http://x.pages.dev"`; `repoUrl: "github.com/x"`; `stack: []`; a 61-char `name`; a 161-char `description` | Each fails | [ ] |
-| AC3 | `sortProjects(projects)` in `src/lib/projects.ts` | Called with `b` (featured), `a`, `c` (featured) | Returns `b`, `c`, `a` (featured first, then name A→Z within each group) | [ ] |
-| AC4 | Two project files | `pnpm build` runs and `dist/projects/index.html` is read | Each card has `id="<slug>"`, the name as a heading, the description, the stack as a list, a link "Live" to `liveUrl` and a link "Code" to `repoUrl`, in `sortProjects` order | [ ] |
-| AC5 | No project files | `pnpm build` runs | `dist/projects/index.html` shows "Projects are on the way." and no cards | [ ] |
-| AC6 | A project file whose name is not kebab-case | `pnpm test` runs | `tests/unit/content-files.test.ts` fails naming the file | [ ] |
-| AC7 | `src/lib/nav.ts` | Any page is built | Header nav gains a Projects entry (`/projects/`) as its last item; on `/projects/` that link has `aria-current="page"` | [ ] |
+| AC1 | `projectSchema` exported from `src/content/schemas.ts` | It parses `{ name: "N", description: "D", stack: ["Astro"], liveUrl: "https://x.pages.dev", repoUrl: "https://github.com/prxxie/x" }` | It succeeds with `featured: false`; a `*.workers.dev` `liveUrl` also succeeds | [x] |
+| AC2 | `projectSchema` | It parses, one at a time: `liveUrl: "http://x.pages.dev"`; `repoUrl: "github.com/x"`; `stack: []`; a 61-char `name`; a 161-char `description` | Each fails | [x] |
+| AC3 | `sortProjects(projects)` in `src/lib/projects.ts` | Called with `b` (featured), `a`, `c` (featured) | Returns `b`, `c`, `a` (featured first, then name A→Z within each group) | [x] |
+| AC4 | Two project files | `pnpm build` runs and `dist/projects/index.html` is read | Each card has `id="<slug>"`, the name as a heading, the description, the stack as a list, a link "Live" to `liveUrl` and a link "Code" to `repoUrl`, in `sortProjects` order | [x] |
+| AC5 | No project files | `pnpm build` runs | `dist/projects/index.html` shows "Projects are on the way." and no cards | [x] |
+| AC6 | A project file whose name is not kebab-case | `pnpm test` runs | `tests/unit/content-files.test.ts` fails naming the file | [x] |
+| AC7 | `src/lib/nav.ts` | Any page is built | Header nav gains a Projects entry (`/projects/`) as its last item; on `/projects/` that link has `aria-current="page"` | [x] |
 
 ## 4. Contract
 
@@ -64,6 +64,8 @@ Project fields: [architecture.md § Project](../../01-overview/architecture.md#c
 
 Unit: `tests/unit/content-schema.test.ts` (AC1, AC2), `tests/unit/projects.test.ts` (AC3),
 `tests/unit/content-files.test.ts` (AC6). AC4, AC5, AC7 by building fixtures and reading `dist/`.
+
+Red: tests/unit/content-schema.test.ts::projectSchema cases and tests/unit/projects.test.ts::sortProjects failed before implementation (projectSchema undefined, Cannot find module '../../src/lib/projects'); tests/unit/content-files.test.ts::content-files oracle proven against a temporary 'Bad Name.md' in src/content/projects (failed naming it, fixture removed). Green after (50 passed).
 
 ## 9. Open questions
 

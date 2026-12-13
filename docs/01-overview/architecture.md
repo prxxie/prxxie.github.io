@@ -155,7 +155,7 @@ field below required unless marked optional.
 | `experience` | `{ company, role, start, end, projects[] }[]` | 4 employers, newest first; `start`/`end` as `YYYY-MM`, `end: null` = present (CV p1-2) | `tests/unit/profile.test.ts` (order, dates) |
 | `experience[].projects` | `{ name, context, highlights[] }[]` | SK Cloudz MCMP, OMSS, iProfile, ITSM (Enel), Kireilign, TVOD2 (CV p2) | `pnpm check` |
 | `education` | `{ school, degree, start, end }` | Hanoi University of Business and Technology, BIT, 2009–2013 (CV p2) | `pnpm check` |
-| `certifications` | `{ name, year }[]` | ServiceNow Certified System Administrator, 2019 (CV p2) | `pnpm check` |
+| `certifications` | `{ name, year }[]` | CCARF (2026), CCARP (2026) [user, CR-2026-12-13-remove-projects-certifications] | `tests/unit/profile.test.ts` |
 | `languages` | `{ name, level }[]` | English — Professional Working; Vietnamese — Native (CV p2) | `pnpm check` |
 
 No phone number field exists; the phone number from the CV must never appear in `dist/` (NFR-06).

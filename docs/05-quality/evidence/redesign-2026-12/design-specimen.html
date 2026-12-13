@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="cpt design-specimen">
+
+<title>Design specimen — Project brief — homepage</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 20px 64px; background: #ffffff; color: #1c1b19;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 1.55; }
+  .page-head { max-width: 72ch; margin: 0 auto 24px; }
+  h1 { font-family: inherit; font-size: 28px; line-height: 1.15; margin: 0 0 8px; }
+  .page-head p { margin: 0 0 8px; }
+  .note { color: #5c5750; font-size: 13px; }
+  .directions { display: grid; gap: 20px; grid-template-columns: 1fr; align-items: start; }
+  .direction { min-width: 0; padding: var(--space-4); background: var(--bg); color: var(--fg);
+    font-family: var(--f-body); font-size: var(--fs-3); border: 1px solid var(--line);
+    border-radius: var(--radius-2); box-shadow: var(--shadow-1); }
+  .direction[data-finish="gradient"], .direction[data-finish="grain"] { background: var(--finish-1); }
+  .direction-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  .direction h2 { font-family: var(--f-display); font-size: var(--fs-4); margin: 0; }
+  .axes { color: var(--muted); font-size: var(--fs-1); font-family: var(--f-mono); margin: 4px 0 16px; }
+  .surface h3 { font-family: var(--f-display); font-size: var(--fs-4); margin: 0 0 8px; }
+  .lead { font-size: var(--fs-3); }
+  button { font: inherit; padding: var(--space-2) var(--space-4); color: var(--accent-fg);
+    background: var(--accent-fill); border: 1px solid var(--accent-fill); border-radius: var(--radius-1);
+    transition: background var(--dur-1) ease; }
+  button:hover { background: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .fields { display: grid; gap: 8px; grid-template-columns: 1fr; margin: 16px 0; }
+  .field { padding: 8px; border: 1px dashed var(--line); border-radius: var(--radius-1); }
+  .state { margin: 0 0 4px; font-family: var(--f-mono); font-size: var(--fs-1); color: var(--accent); }
+  .field label { display: block; font-size: var(--fs-1); color: var(--muted); }
+  .field input { font: inherit; width: 100%; padding: 4px 8px; color: var(--fg);
+    background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius-1); }
+  .field[data-state="hover"] input { border-color: var(--accent); }
+  .field[data-state="focus-visible"] input { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .field[data-state="active"] input { background: var(--accent-soft); }
+  .field[data-state="disabled"] input { opacity: 0.5; }
+  .field[data-state="error"] input { border-color: var(--danger); }
+  .hint { margin: 4px 0 0; font-size: var(--fs-1); color: var(--muted); }
+  .field[data-state="error"] .hint { color: var(--danger); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-2); }
+  caption { text-align: left; color: var(--muted); font-size: var(--fs-1); padding-bottom: 4px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--f-display); font-weight: 600; }
+  .diacritics { margin: 16px 0 0; padding-top: 8px; border-top: 1px solid var(--line);
+    font-family: var(--f-display); font-size: var(--fs-4); }
+@media (min-width: 1024px) { .directions { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* surfaces */
+  .surface { display: grid; gap: var(--space-4); }
+  .hero { background: var(--specimen-backdrop); padding: var(--space-4); border-radius: var(--radius-2); }
+  .part { display: grid; gap: var(--space-4); }
+  .dash-head { background: var(--specimen-backdrop); padding: var(--space-4); border-radius: var(--radius-2); display: grid; gap: var(--space-2); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+  .kpi { background: var(--panel); border: solid var(--line); border-radius: var(--radius-1); padding: var(--space-3); }
+  .kpi-value { font-feature-settings: var(--num); font-size: var(--fs-5); margin: 0; }
+  .kpi-label { color: var(--muted); font-size: var(--fs-1); margin: 0; }
+  .table-wrap { overflow-x: auto; }
+  .dot { display: inline-block; inline-size: var(--space-2); block-size: var(--space-2); border-radius: 50%; margin-inline-end: var(--space-2); }
+  .num { text-align: right; font-feature-settings: var(--num); }
+  .row-scale { display: flex; align-items: end; gap: var(--space-2); margin-top: var(--space-3); }
+  .bar { inline-size: var(--space-6); background: var(--accent-fill); border-radius: var(--radius-1); }
+  .chart-wrap { display: grid; gap: var(--space-3); }
+  .chart { inline-size: 100%; block-size: auto; }
+  .mark-1 { fill: var(--data-1); }
+  .mark-2 { fill: var(--data-2); }
+  .mark-3 { fill: var(--data-3); }
+  .mark-4 { fill: var(--data-4); }
+  .mark-5 { fill: var(--data-5); }
+  .mark-6 { fill: var(--data-6); }
+  .mark-7 { fill: var(--data-7); }
+  .mark-8 { fill: var(--data-8); }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; color: var(--fg); }
+  .swatch { display: inline-block; inline-size: var(--space-3); block-size: var(--space-3); border-radius: var(--radius-1); margin-inline-end: var(--space-2); }
+  .stage { position: relative; }
+  .scene { background: var(--specimen-backdrop); border-radius: var(--radius-2); overflow: hidden; }
+  .scene svg { display: block; inline-size: 100%; block-size: auto; }
+  .hud { position: absolute; inset: var(--space-3); display: flex; gap: var(--space-2); align-items: start; }
+  .hud-chip { background: var(--panel); color: var(--fg); padding: var(--space-1) var(--space-2); border-radius: var(--radius-1); font-size: var(--fs-1); }
+  .hud-score { font-feature-settings: var(--num, normal); }
+  .meter { display: inline-block; inline-size: var(--space-6); block-size: var(--space-1); background: var(--accent-soft); border-radius: 50%; margin-inline-start: var(--space-2); vertical-align: middle; overflow: hidden; }
+  .meter-fill { display: block; inline-size: 70%; block-size: 100%; background: var(--success); }
+  .menu { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  [data-state="focus-visible"] { outline: var(--space-1) solid var(--focus); outline-offset: var(--space-1); }
+[data-direction="title-block"] {
+  --accent: #2b4ba1;
+  --accent-fg: #fafafa;
+  --accent-fill: #1d3b8f;
+  --accent-soft: #e6eeff;
+  --accent-text: #2b4ba1;
+  --bg: #fafafa;
+  --container: 900px;
+  --danger: #774140;
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --edge: #898989;
+  --f-body: "Archivo", sans-serif;
+  --f-display: "Archivo", sans-serif;
+  --f-mono: "IBM Plex Mono", monospace;
+  --fg: #2e2e2e;
+  --focus: #5f85e0;
+  --fs-1: 9.57px;
+  --fs-2: 12.75px;
+  --fs-3: 17px;
+  --fs-4: 22.66px;
+  --fs-5: 30.21px;
+  --fs-6: 40.27px;
+  --fs-7: 53.67px;
+  --line: #cbcbcb;
+  --measure: 45ch;
+  --muted: #525252;
+  --panel: #f5f5f5;
+  --radius-1: 0px;
+  --radius-2: 0px;
+  --radius-3: 0px;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --space-1: 3px;
+  --space-2: 6px;
+  --space-3: 9px;
+  --space-4: 12px;
+  --space-5: 18px;
+  --space-6: 24px;
+  --space-7: 36px;
+  --space-8: 48px;
+  --success: #505823;
+  --warning: #6f4922;
+  --specimen-backdrop: var(--panel);
+}
+[data-direction="title-block"] {
+.hero { border-block-start: var(--space-1) solid var(--accent-fill); padding-block-start: var(--space-4); border-radius: var(--radius-1); }
+.hero h3 { font-size: var(--fs-7); }
+.hero .lead { max-width: var(--measure); }
+.hero button { border-radius: var(--radius-1); border: var(--space-1) solid var(--edge); }
+.fields { grid-template-columns: 1fr 1fr; }
+.field { background: var(--panel); border: var(--space-1) solid var(--line); border-radius: var(--radius-1); padding: var(--space-3); }
+.data { border-radius: var(--radius-1); }
+.data th { color: var(--accent-text); }
+.diacritics { font-family: var(--f-mono); color: var(--muted); }
+.signature .sig-block { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; border: var(--space-1) solid var(--fg); border-radius: var(--radius-1); }
+.signature .sig-block span { padding: var(--space-2) var(--space-3); font-family: var(--f-mono); font-size: var(--fs-2); border-inline-start: var(--space-1) solid var(--line); }
+.signature .sig-block span:first-child { border-inline-start: 0; color: var(--accent-text); font-weight: 700; }
+}
+[data-direction="control-room"] {
+  --accent: #9db6c3;
+  --accent-fg: #000311;
+  --accent-fill: #5390ac;
+  --accent-soft: #0f1316;
+  --accent-text: #9db6c3;
+  --bg: #000311;
+  --container: 1200px;
+  --danger: #c8a8b0;
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --edge: #606264;
+  --f-body: "IBM Plex Sans", sans-serif;
+  --f-display: "JetBrains Mono", monospace;
+  --f-mono: "JetBrains Mono", monospace;
+  --fg: #e9e9ea;
+  --finish-1: radial-gradient(circle, #030a19 0.5px, #000311 0.5px) 0 0 / 3px 3px;
+  --finish-2: radial-gradient(circle, #0f1316 0.5px, #090a0b 0.5px) 0 0 / 3px 3px;
+  --finish-3: radial-gradient(circle, #000311 0.5px, #030a19 0.5px) 0 0 / 3px 3px;
+  --focus: #4f7c91;
+  --fs-1: 11.11px;
+  --fs-2: 13.33px;
+  --fs-3: 16px;
+  --fs-4: 19.2px;
+  --fs-5: 23.04px;
+  --fs-6: 27.65px;
+  --fs-7: 33.18px;
+  --line: #3a3b3d;
+  --measure: 60ch;
+  --muted: #b0b2b4;
+  --panel: #030a19;
+  --radius-1: 6px;
+  --radius-2: 9px;
+  --radius-3: 15px;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --success: #9abaad;
+  --warning: #b0b599;
+  --specimen-backdrop: var(--finish-1);
+}
+[data-direction="control-room"] {
+.hero { background: var(--panel); border: var(--space-1) solid var(--line); border-radius: var(--radius-2); padding: var(--space-5); }
+.hero h3 { font-family: var(--f-display); font-size: var(--fs-6); }
+.hero .lead { color: var(--muted); max-width: var(--measure); }
+.hero button { border-radius: var(--radius-2); border: var(--space-1) solid var(--edge); }
+.fields { grid-template-columns: 1fr; }
+.field { background: var(--panel); border: var(--space-1) solid var(--line); border-radius: var(--radius-2); padding: var(--space-3); }
+.field .state { font-family: var(--f-mono); color: var(--accent-text); }
+.data caption { font-family: var(--f-mono); }
+.diacritics { font-family: var(--f-mono); color: var(--accent-text); }
+.signature .sig-ledger { display: grid; gap: var(--space-2); background: var(--panel); border: var(--space-1) solid var(--line); border-radius: var(--radius-2); padding: var(--space-4); font-family: var(--f-mono); font-size: var(--fs-2); }
+.signature .sig-ledger span { display: flex; gap: var(--space-3); align-items: center; }
+.signature .sig-dot { inline-size: var(--space-2); block-size: var(--space-2); border-radius: 50%; background: var(--accent-fill); flex: none; }
+.signature .sig-ledger strong { color: var(--accent-text); }
+}
+[data-direction="magazine-column"] {
+  --accent: #844c3c;
+  --accent-fg: #3b3733;
+  --accent-fill: #dfa08e;
+  --accent-soft: #fff0ec;
+  --accent-text: #844c3c;
+  --bg: #fff9f2;
+  --container: 1500px;
+  --danger: #943f29;
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --edge: #918c87;
+  --f-body: "Lora", serif;
+  --f-display: "Fraunces", serif;
+  --f-mono: "IBM Plex Mono", monospace;
+  --fg: #3b3733;
+  --finish-1: linear-gradient(180deg, #fff9f2, #fff6ec);
+  --finish-2: linear-gradient(180deg, #fff9f7, #fff0ec);
+  --finish-3: linear-gradient(135deg, #fff6ec, #fff9f2);
+  --focus: #ba7e6d;
+  --fs-1: 10.69px;
+  --fs-2: 14.25px;
+  --fs-3: 19px;
+  --fs-4: 25.33px;
+  --fs-5: 33.76px;
+  --fs-6: 45px;
+  --fs-7: 59.99px;
+  --line: #d9d4ce;
+  --measure: 75ch;
+  --muted: #615c57;
+  --panel: #fff6ec;
+  --radius-1: 16px;
+  --radius-2: 24px;
+  --radius-3: 40px;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --space-1: 5px;
+  --space-2: 10px;
+  --space-3: 15px;
+  --space-4: 20px;
+  --space-5: 30px;
+  --space-6: 40px;
+  --space-7: 60px;
+  --space-8: 80px;
+  --success: #466a11;
+  --warning: #7b5500;
+  --specimen-backdrop: var(--finish-1);
+}
+[data-direction="magazine-column"] {
+.hero { text-align: center; padding-block: var(--space-6); border-radius: var(--radius-3); }
+.hero h3 { font-size: var(--fs-7); }
+.hero .lead { font-style: italic; max-width: var(--measure); margin-inline: auto; }
+.hero button { border-radius: var(--radius-3); border: var(--space-1) solid var(--edge); }
+.fields { grid-template-columns: 1fr; gap: var(--space-5); }
+.field { background: var(--panel); border: var(--space-1) solid var(--line); border-radius: var(--radius-3); padding: var(--space-5); }
+.data { border-radius: var(--radius-3); }
+.data caption { font-family: var(--f-display); font-size: var(--fs-4); }
+.diacritics { font-family: var(--f-body); font-style: italic; color: var(--muted); }
+.signature .sig-col { border-inline-start: var(--space-2) solid var(--accent-fill); padding-inline-start: var(--space-5); max-width: var(--measure); }
+.signature .sig-col p { font-size: var(--fs-4); font-style: italic; }
+.signature .sig-col strong { color: var(--accent-text); font-style: normal; }
+}
+</style>
+</head>
+<body>
+<header class="page-head">
+  <h1>Design specimen — Project brief — homepage</h1>
+  <p>3 directions on the same blocks and the same words, each drawn from the tokens its own seeds generate. Choose by looking, then lock the winner's seeds in <code>docs/02-reference/design-system.md</code>.</p>
+  <p class="note">Fonts are not embedded: each direction names Archivo, JetBrains Mono, IBM Plex Sans, Fraunces, Lora and falls back to that family's generic (serif, sans-serif, monospace or cursive, from <code>fonts-vi.csv</code>), so open this page where the fonts are installed to see the direction as intended. The line at the foot of each block is the diacritic check — if it mixes two typefaces, the family has no Vietnamese subset.</p>
+</header>
+<main class="directions">
+<section class="direction" data-direction="title-block" data-finish="flat" data-axes="temperature=pure · contrast=loud · chroma=vivid · rhythm=even · type-genre=sans-serif · density=compact · shape=square · finish=flat" data-surface="page">
+    <header class="direction-head">
+      <h2>title-block</h2>
+    </header>
+    <p class="axes">temperature=pure · contrast=loud · chroma=vivid · rhythm=even · type-genre=sans-serif · density=compact · shape=square · finish=flat · ground-tint adds no chroma on pure (there is no hue to tint toward)</p>
+    <p class="intent">composition: written (1080 bytes) — Square, ruled, dense: a thick ink rule over the hero, the fields as a two-column spec table, the data table flat against the ground with rule lines only. · signature: written (155 bytes) — The drawing&#39;s title block, filled with the site&#39;s own facts instead of a part number.</p>
+    <div class="surface">
+      <div class="signature" aria-hidden="true"><div class="sig-block"><span>PRXXIE.GITHUB.IO</span><span>TECH LEAD — BACKEND</span><span>HA NOI · VIETNAM</span><span>12+ YRS · SCALE 1:1</span></div></div>
+<div class="hero">
+      <h3>Project brief — homepage</h3>
+      <p class="lead">Pham Thanh Chung (Technical Lead / Senior Backend Architect, 12+ years ) has no personal web presence today — no homepage, blog, or project showcase . He needs one public place that serves recruiters, freelance / consulting clients, and technical readers, and that collects his personal projects .</p>
+      <p><button type="button">Email me</button></p>
+    </div>
+    <div class="part" data-part="fields"><div class="fields">
+      <div class="field" data-state="default">
+        <p class="state">default</p>
+        <label for="title-block-field-default">Email</label>
+        <input id="title-block-field-default" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Sẵn sàng nhập</p>
+      </div>
+      <div class="field" data-state="hover">
+        <p class="state">hover</p>
+        <label for="title-block-field-hover">Email</label>
+        <input id="title-block-field-hover" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Trỏ chuột lên trên</p>
+      </div>
+      <div class="field" data-state="focus-visible">
+        <p class="state">focus-visible</p>
+        <label for="title-block-field-focus-visible">Email</label>
+        <input id="title-block-field-focus-visible" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Tiêu điểm bàn phím</p>
+      </div>
+      <div class="field" data-state="active">
+        <p class="state">active</p>
+        <label for="title-block-field-active">Email</label>
+        <input id="title-block-field-active" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Đang nhấn</p>
+      </div>
+      <div class="field" data-state="disabled">
+        <p class="state">disabled</p>
+        <label for="title-block-field-disabled">Email</label>
+        <input id="title-block-field-disabled" name="email" type="email" placeholder="ban@xuong.vn" disabled>
+        <p class="hint">Không cho sửa</p>
+      </div>
+      <div class="field" data-state="loading">
+        <p class="state">loading</p>
+        <label for="title-block-field-loading">Email</label>
+        <input id="title-block-field-loading" name="email" type="email" placeholder="ban@xuong.vn" aria-busy="true">
+        <p class="hint">Đang kiểm tra…</p>
+      </div>
+      <div class="field" data-state="empty">
+        <p class="state">empty</p>
+        <label for="title-block-field-empty">Email</label>
+        <input id="title-block-field-empty" name="email" type="email" placeholder="ban@xuong.vn" placeholder="Chưa có gì">
+        <p class="hint">Chưa có gì</p>
+      </div>
+      <div class="field" data-state="error">
+        <p class="state">error</p>
+        <label for="title-block-field-error">Email</label>
+        <input id="title-block-field-error" name="email" type="email" placeholder="ban@xuong.vn" aria-invalid="true" value="ban@">
+        <p class="hint">Email chưa đúng</p>
+      </div>
+      </div></div>
+    <div class="part" data-part="data">
+      <table class="data">
+        <caption>Ba lịch gần nhất</caption>
+        <thead><tr><th>Xe</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td>Honda Vision</td><td>2026-11-25</td><td>Đã xong</td></tr>
+          <tr><td>Toyota Vios</td><td>2026-11-26</td><td>Đang làm</td></tr>
+        </tbody>
+      </table>
+      <p class="diacritics">ĐẶC BIỆT · xưởng · nghiệp · Ỷ</p>
+    </div>
+    </div>
+  </section>
+<section class="direction" data-direction="control-room" data-finish="grain" data-axes="temperature=cool · contrast=measured · chroma=muted · rhythm=low-key · type-genre=monospace · density=regular · shape=soft · finish=grain" data-surface="page">
+    <header class="direction-head">
+      <h2>control-room</h2>
+    </header>
+    <p class="axes">temperature=cool · contrast=measured · chroma=muted · rhythm=low-key · type-genre=monospace · density=regular · shape=soft · finish=grain</p>
+    <p class="intent">composition: written (1258 bytes) — Dark panel hero with a status line, fields as stacked console rows, the data table as a ledger with soft panel rows. · signature: written (262 bytes) — A console status ledger naming the stacks behind the career, each with its live dot.</p>
+    <div class="surface">
+      <div class="signature" aria-hidden="true"><div class="sig-ledger"><span><span class="sig-dot"></span><strong>node</strong> operational</span><span><span class="sig-dot"></span><strong>kafka</strong> streaming</span><span><span class="sig-dot"></span><strong>k8s · aws</strong> in production</span></div></div>
+<div class="hero">
+      <h3>Project brief — homepage</h3>
+      <p class="lead">Pham Thanh Chung (Technical Lead / Senior Backend Architect, 12+ years ) has no personal web presence today — no homepage, blog, or project showcase . He needs one public place that serves recruiters, freelance / consulting clients, and technical readers, and that collects his personal projects .</p>
+      <p><button type="button">Email me</button></p>
+    </div>
+    <div class="part" data-part="fields"><div class="fields">
+      <div class="field" data-state="default">
+        <p class="state">default</p>
+        <label for="control-room-field-default">Email</label>
+        <input id="control-room-field-default" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Sẵn sàng nhập</p>
+      </div>
+      <div class="field" data-state="hover">
+        <p class="state">hover</p>
+        <label for="control-room-field-hover">Email</label>
+        <input id="control-room-field-hover" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Trỏ chuột lên trên</p>
+      </div>
+      <div class="field" data-state="focus-visible">
+        <p class="state">focus-visible</p>
+        <label for="control-room-field-focus-visible">Email</label>
+        <input id="control-room-field-focus-visible" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Tiêu điểm bàn phím</p>
+      </div>
+      <div class="field" data-state="active">
+        <p class="state">active</p>
+        <label for="control-room-field-active">Email</label>
+        <input id="control-room-field-active" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Đang nhấn</p>
+      </div>
+      <div class="field" data-state="disabled">
+        <p class="state">disabled</p>
+        <label for="control-room-field-disabled">Email</label>
+        <input id="control-room-field-disabled" name="email" type="email" placeholder="ban@xuong.vn" disabled>
+        <p class="hint">Không cho sửa</p>
+      </div>
+      <div class="field" data-state="loading">
+        <p class="state">loading</p>
+        <label for="control-room-field-loading">Email</label>
+        <input id="control-room-field-loading" name="email" type="email" placeholder="ban@xuong.vn" aria-busy="true">
+        <p class="hint">Đang kiểm tra…</p>
+      </div>
+      <div class="field" data-state="empty">
+        <p class="state">empty</p>
+        <label for="control-room-field-empty">Email</label>
+        <input id="control-room-field-empty" name="email" type="email" placeholder="ban@xuong.vn" placeholder="Chưa có gì">
+        <p class="hint">Chưa có gì</p>
+      </div>
+      <div class="field" data-state="error">
+        <p class="state">error</p>
+        <label for="control-room-field-error">Email</label>
+        <input id="control-room-field-error" name="email" type="email" placeholder="ban@xuong.vn" aria-invalid="true" value="ban@">
+        <p class="hint">Email chưa đúng</p>
+      </div>
+      </div></div>
+    <div class="part" data-part="data">
+      <table class="data">
+        <caption>Ba lịch gần nhất</caption>
+        <thead><tr><th>Xe</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td>Honda Vision</td><td>2026-11-25</td><td>Đã xong</td></tr>
+          <tr><td>Toyota Vios</td><td>2026-11-26</td><td>Đang làm</td></tr>
+        </tbody>
+      </table>
+      <p class="diacritics">ĐẶC BIỆT · xưởng · nghiệp · Ỷ</p>
+    </div>
+    </div>
+  </section>
+<section class="direction" data-direction="magazine-column" data-finish="gradient" data-axes="temperature=warm · contrast=quiet · chroma=even · rhythm=high-key · type-genre=serif · density=airy · shape=round · finish=gradient" data-surface="page">
+    <header class="direction-head">
+      <h2>magazine-column</h2>
+    </header>
+    <p class="axes">temperature=warm · contrast=quiet · chroma=even · rhythm=high-key · type-genre=serif · density=airy · shape=round · finish=gradient</p>
+    <p class="intent">composition: written (1000 bytes) — Centered, airy, column-like: the hero narrows to a measure and centers its standfirst, fields stack as soft rounded panels with generous padding, the table sof… · signature: written (105 bytes) — A standfirst pull-quote with a thick soft rule — the columnist&#39;s one line the reader carries away.</p>
+    <div class="surface">
+      <div class="signature" aria-hidden="true"><div class="sig-col"><p><strong>12+ years</strong> building the systems other systems stand on.</p></div></div>
+<div class="hero">
+      <h3>Project brief — homepage</h3>
+      <p class="lead">Pham Thanh Chung (Technical Lead / Senior Backend Architect, 12+ years ) has no personal web presence today — no homepage, blog, or project showcase . He needs one public place that serves recruiters, freelance / consulting clients, and technical readers, and that collects his personal projects .</p>
+      <p><button type="button">Email me</button></p>
+    </div>
+    <div class="part" data-part="fields"><div class="fields">
+      <div class="field" data-state="default">
+        <p class="state">default</p>
+        <label for="magazine-column-field-default">Email</label>
+        <input id="magazine-column-field-default" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Sẵn sàng nhập</p>
+      </div>
+      <div class="field" data-state="hover">
+        <p class="state">hover</p>
+        <label for="magazine-column-field-hover">Email</label>
+        <input id="magazine-column-field-hover" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Trỏ chuột lên trên</p>
+      </div>
+      <div class="field" data-state="focus-visible">
+        <p class="state">focus-visible</p>
+        <label for="magazine-column-field-focus-visible">Email</label>
+        <input id="magazine-column-field-focus-visible" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Tiêu điểm bàn phím</p>
+      </div>
+      <div class="field" data-state="active">
+        <p class="state">active</p>
+        <label for="magazine-column-field-active">Email</label>
+        <input id="magazine-column-field-active" name="email" type="email" placeholder="ban@xuong.vn">
+        <p class="hint">Đang nhấn</p>
+      </div>
+      <div class="field" data-state="disabled">
+        <p class="state">disabled</p>
+        <label for="magazine-column-field-disabled">Email</label>
+        <input id="magazine-column-field-disabled" name="email" type="email" placeholder="ban@xuong.vn" disabled>
+        <p class="hint">Không cho sửa</p>
+      </div>
+      <div class="field" data-state="loading">
+        <p class="state">loading</p>
+        <label for="magazine-column-field-loading">Email</label>
+        <input id="magazine-column-field-loading" name="email" type="email" placeholder="ban@xuong.vn" aria-busy="true">
+        <p class="hint">Đang kiểm tra…</p>
+      </div>
+      <div class="field" data-state="empty">
+        <p class="state">empty</p>
+        <label for="magazine-column-field-empty">Email</label>
+        <input id="magazine-column-field-empty" name="email" type="email" placeholder="ban@xuong.vn" placeholder="Chưa có gì">
+        <p class="hint">Chưa có gì</p>
+      </div>
+      <div class="field" data-state="error">
+        <p class="state">error</p>
+        <label for="magazine-column-field-error">Email</label>
+        <input id="magazine-column-field-error" name="email" type="email" placeholder="ban@xuong.vn" aria-invalid="true" value="ban@">
+        <p class="hint">Email chưa đúng</p>
+      </div>
+      </div></div>
+    <div class="part" data-part="data">
+      <table class="data">
+        <caption>Ba lịch gần nhất</caption>
+        <thead><tr><th>Xe</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td>Honda Vision</td><td>2026-11-25</td><td>Đã xong</td></tr>
+          <tr><td>Toyota Vios</td><td>2026-11-26</td><td>Đang làm</td></tr>
+        </tbody>
+      </table>
+      <p class="diacritics">ĐẶC BIỆT · xưởng · nghiệp · Ỷ</p>
+    </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

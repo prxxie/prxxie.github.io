@@ -143,7 +143,10 @@ export const profile: Profile = {
     start: "2009",
     end: "2013",
   },
-  certifications: [{ name: "ServiceNow Certified System Administrator (CSA)", year: 2019 }],
+  certifications: [
+    { name: "CCARF", year: 2026 },
+    { name: "CCARP", year: 2026 },
+  ],
   languages: [
     { name: "English", level: "Professional Working Proficiency" },
     { name: "Vietnamese", level: "Native" },

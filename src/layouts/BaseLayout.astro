@@ -20,6 +20,7 @@ const seo = buildSeo(
 const pathname = Astro.url.pathname;
 const isCurrent = (href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href);
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -53,30 +54,33 @@ const isCurrent = (href: string) =>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
-      <nav class="site-nav" aria-label="Primary">
-        <ul>
-          {
-            nav.map((entry) => (
-              <li>
-                <a
-                  href={entry.href}
-                  aria-current={isCurrent(entry.href) ? "page" : undefined}
-                >
-                  {entry.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-      <button
-        id="theme-toggle"
-        class="theme-toggle"
-        type="button"
-        aria-label="Switch to dark theme"
-      >
-        <span id="theme-toggle-label">Switch to dark theme</span>
-      </button>
+      <a class="site-brand" href="/">prxxie</a>
+      <div class="site-tools">
+        <nav class="site-nav" aria-label="Primary">
+          <ul>
+            {
+              nav.map((entry) => (
+                <li>
+                  <a
+                    href={entry.href}
+                    aria-current={isCurrent(entry.href) ? "page" : undefined}
+                  >
+                    {entry.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Switch to dark theme"
+        >
+          <span id="theme-toggle-label">Switch to dark theme</span>
+        </button>
+      </div>
     </header>
     <main id="main-content" tabindex="-1">
       <slot />
@@ -86,6 +90,7 @@ const isCurrent = (href: string) =>
         <a href="mailto:it.chungpt1291@gmail.com">it.chungpt1291@gmail.com</a>
         <a href="https://github.com/prxxie">github.com/prxxie</a> ·
         <a href="/rss.xml">RSS</a>
+        <span>· © {year} Pham Thanh Chung · Ha Noi, Viet Nam</span>
       </p>
     </footer>
     <script>
@@ -107,6 +112,11 @@ const isCurrent = (href: string) =>
       }
 
       syncToggleLabel();
+      window
+        .matchMedia("(prefers-color-scheme: dark)")
+        .addEventListener("change", () => {
+          if (!document.documentElement.dataset.theme) syncToggleLabel();
+        });
       toggle?.addEventListener("click", () => {
         const next = effectiveTheme() === "dark" ? "light" : "dark";
         document.documentElement.dataset.theme = next;

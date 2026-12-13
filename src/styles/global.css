@@ -14,6 +14,12 @@ html {
   color-scheme: dark;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -84,12 +90,31 @@ img {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
   max-width: var(--container);
   margin-inline: auto;
   padding: var(--space-4);
   border-bottom: 1px solid var(--line);
+}
+
+.site-brand {
+  font-family: var(--f-display);
+  font-size: var(--fs-4);
+  font-weight: 700;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.site-brand:hover {
+  text-decoration: underline;
+}
+
+.site-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-inline-start: auto;
 }
 
 .site-nav ul {

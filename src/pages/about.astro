@@ -12,12 +12,13 @@ const experience = sortExperience(profile.experience);
   <h1>About</h1>
   <p class="lead">{profile.title} — {profile.location}</p>
 
-  <section aria-label="Summary">
+  <div class="about-flow">
+  <section aria-label="Summary" class="area-summary">
     <h2>Summary</h2>
-    <p>{profile.summary}</p>
+    <p class="summary">{profile.summary}</p>
   </section>
 
-  <section aria-label="Skills">
+  <section aria-label="Skills" class="area-skills">
     <h2>Skills</h2>
     {
       profile.skills.map((group) => (
@@ -33,16 +34,18 @@ const experience = sortExperience(profile.experience);
     }
   </section>
 
-  <section aria-label="Experience">
+  <section aria-label="Experience" class="area-experience">
     <h2>Experience</h2>
     <ol class="timeline">
       {
         experience.map((entry) => (
           <li>
-            <h3>{entry.company}</h3>
-            <p class="period">
-              {formatPeriod(entry.start, entry.end)} · {entry.role}
-            </p>
+            <div class="entry-head">
+              <h3>{entry.company}</h3>
+              <p class="period">
+                {formatPeriod(entry.start, entry.end)} · {entry.role}
+              </p>
+            </div>
             {entry.projects.map((project) => (
               <div class="project">
                 <h4>
@@ -62,7 +65,7 @@ const experience = sortExperience(profile.experience);
     </ol>
   </section>
 
-  <section aria-label="Education">
+  <section aria-label="Education" class="area-education">
     <h2>Education</h2>
     <p>
       {profile.education.degree} — {profile.education.school} ({profile.education.start} –{" "}
@@ -70,7 +73,7 @@ const experience = sortExperience(profile.experience);
     </p>
   </section>
 
-  <section aria-label="Certifications">
+  <section aria-label="Certifications" class="area-certifications">
     <h2>Certifications</h2>
     <ul>
       {
@@ -83,7 +86,7 @@ const experience = sortExperience(profile.experience);
     </ul>
   </section>
 
-  <section aria-label="Languages">
+  <section aria-label="Languages" class="area-languages">
     <h2>Languages</h2>
     <ul>
       {
@@ -96,7 +99,7 @@ const experience = sortExperience(profile.experience);
     </ul>
   </section>
 
-  <section aria-label="Contact">
+  <section aria-label="Contact" class="area-contact">
     <h2>Contact</h2>
     <p>{profile.location}</p>
     <ul>
@@ -104,31 +107,56 @@ const experience = sortExperience(profile.experience);
       <li><a href={profile.githubUrl}>{profile.githubUrl}</a></li>
     </ul>
   </section>
+  </div>
 </BaseLayout>
 
 <style>
   .lead {
-    color: var(--text-muted);
+    color: var(--muted);
     font-size: var(--fs-4);
   }
 
-  section {
+  .summary {
+    max-width: var(--measure);
+  }
+
+  .about-flow {
+    display: grid;
+    gap: var(--space-8);
     margin-block-start: var(--space-8);
   }
 
+  .about-flow section {
+    margin-block-start: 0;
+  }
+
+  .area-skills {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-2);
+    padding: var(--space-5);
+  }
+
+  .area-skills h2 {
+    margin-block-start: 0;
+  }
+
   .skill-group {
-    margin-block-start: var(--space-5);
+    margin-block-start: var(--space-4);
   }
 
   .period {
     color: var(--accent-text);
+    font-family: var(--f-mono);
     font-size: var(--fs-2);
     font-weight: 700;
     margin-block: var(--space-1) var(--space-3);
   }
 
   .timeline {
+    border-inline-start: 1px solid var(--line);
     padding-inline-start: var(--space-6);
+    margin-block-start: var(--space-5);
   }
 
   .timeline > li {
@@ -144,7 +172,71 @@ const experience = sortExperience(profile.experience);
   }
 
   .context {
-    color: var(--text-muted);
+    color: var(--muted);
     font-weight: 400;
+  }
+
+  @media (min-width: 64rem) {
+    .about-flow {
+      grid-template-columns: 7fr 5fr;
+      grid-template-areas:
+        "summary skills"
+        "experience experience"
+        "education certifications"
+        "languages contact";
+      column-gap: var(--space-7);
+    }
+
+    .area-summary {
+      grid-area: summary;
+    }
+
+    .area-skills {
+      grid-area: skills;
+    }
+
+    .area-experience {
+      grid-area: experience;
+    }
+
+    .area-education {
+      grid-area: education;
+    }
+
+    .area-certifications {
+      grid-area: certifications;
+    }
+
+    .area-languages {
+      grid-area: languages;
+    }
+
+    .area-contact {
+      grid-area: contact;
+    }
+
+    .timeline > li {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      column-gap: var(--space-6);
+    }
+
+    .timeline .entry-head {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .timeline .entry-head h3 {
+      margin-block-start: 0;
+    }
+
+    .timeline .project {
+      grid-column: 2;
+    }
+
+    .timeline .project:first-of-type {
+      grid-row: 1;
+      margin-block-start: 0;
+    }
   }
 </style>

@@ -31,9 +31,14 @@ const Heading = heading;
 
 <style>
   .card {
-    border: 1px solid var(--edge);
+    background: var(--panel);
+    border: 1px solid var(--line);
     border-radius: var(--radius-2);
     padding: var(--space-6);
+  }
+
+  .card:hover {
+    border-color: var(--edge);
   }
 
   .stack {
@@ -50,6 +55,11 @@ const Heading = heading;
     color: var(--accent-text);
     font-size: var(--fs-2);
     padding: var(--space-1) var(--space-3);
+  }
+
+  .card p:last-of-type {
+    font-family: var(--f-mono);
+    font-size: var(--fs-2);
   }
 
   .visually-hidden {

@@ -36,7 +36,7 @@ Delivery order: home, about and timeline first, then blog, then projects [user].
 |------|------------|
 | Foundation | Astro project, base layout, design tokens, deploy to GitHub Pages on push to `main` |
 | Home | Short intro, 3 newest posts, up to 3 featured projects [assumption: OQ-02] |
-| About / portfolio | Profile, skills, experience timeline and work projects, education, certifications (CCARF, CCARP — 2026 [user] via CR-2026-12-13-remove-projects-certifications), languages — from the CV [spec: CV_Pham_Thanh_Chung_TechLead_V3_2Pages.pdf] except certifications |
+| About / portfolio | Profile, skills, certifications (CCARF, CCARP — 2026 [user] via CR-2026-12-13-remove-projects-certifications), languages — from the CV [spec: CV_Pham_Thanh_Chung_TechLead_V3_2Pages.pdf] except certifications; Experience and Education sections removed by their 2026-12-13 CRs |
 | Blog | Markdown posts, post list, post page, tag pages, RSS feed |
 | Projects | One card per personal project: name, description, stack, live link, repo link; empty state when none [assumption: OQ-01] |
 | Contact | `mailto:it.chungpt1291@gmail.com` and `https://github.com/prxxie` in the footer and on `/about` [user] |

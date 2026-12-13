@@ -1,5 +1,5 @@
 {
-  "$description": "generated from seeds bb768e16da4a — do not edit; run node .agents/scripts/design-tokens.mjs <design-system.md>",
+  "$description": "generated from seeds 0f3ea1550ca0 — do not edit; run node .agents/scripts/design-tokens.mjs <design-system.md>",
   "brand": {
     "1": {
       "dark": {
@@ -688,21 +688,21 @@
       "$type": "duration",
       "$value": {
         "unit": "ms",
-        "value": 120
+        "value": 200
       }
     },
     "2": {
       "$type": "duration",
       "$value": {
         "unit": "ms",
-        "value": 180
+        "value": 300
       }
     },
     "3": {
       "$type": "duration",
       "$value": {
         "unit": "ms",
-        "value": 240
+        "value": 400
       }
     }
   },

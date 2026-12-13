@@ -39,9 +39,9 @@
   --shadow-1: none;
   --shadow-2: none;
   --shadow-3: none;
-  --dur-1: 120ms;
-  --dur-2: 180ms;
-  --dur-3: 240ms;
+  --dur-1: 200ms;
+  --dur-2: 300ms;
+  --dur-3: 400ms;
   --f-display: "Playfair Display", serif;
   --f-body: "IBM Plex Sans", sans-serif;
   --f-mono: "JetBrains Mono", monospace;
@@ -86,9 +86,9 @@
   --shadow-1: none;
   --shadow-2: none;
   --shadow-3: none;
-  --dur-1: 120ms;
-  --dur-2: 180ms;
-  --dur-3: 240ms;
+  --dur-1: 200ms;
+  --dur-2: 300ms;
+  --dur-3: 400ms;
   --f-display: "Playfair Display", serif;
   --f-body: "IBM Plex Sans", sans-serif;
   --f-mono: "JetBrains Mono", monospace;

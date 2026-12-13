@@ -98,15 +98,56 @@ img {
 }
 
 .site-brand {
-  font-family: var(--f-display);
+  font-family: var(--f-mono);
   font-size: var(--fs-4);
   font-weight: 700;
   color: var(--accent-text);
   text-decoration: none;
 }
 
-.site-brand:hover {
+.site-brand:hover .brand-text {
   text-decoration: underline;
+}
+
+.brand-type {
+  display: inline-flex;
+  align-items: center;
+  animation: brand-type var(--dur-3) steps(6, end) var(--dur-1) backwards;
+}
+
+.brand-text {
+  white-space: nowrap;
+}
+
+.brand-caret {
+  animation: brand-blink var(--dur-3) infinite;
+}
+
+@keyframes brand-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes brand-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-type,
+  .brand-caret {
+    animation: none;
+  }
 }
 
 .site-tools {
@@ -146,9 +187,18 @@ img {
   color: var(--fg);
   background: transparent;
   border: 1px solid var(--edge);
-  border-radius: var(--radius-1);
-  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2);
   cursor: pointer;
+}
+
+.theme-toggle svg {
+  display: block;
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
 }
 
 .theme-toggle:hover {

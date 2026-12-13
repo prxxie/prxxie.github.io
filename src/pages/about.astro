@@ -1,11 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { profile } from "../data/profile";
-import { formatPeriod } from "../lib/dates";
-import { sortExperience } from "../lib/profile";
 
 const description = `${profile.summary.split(". ")[0]}.`;
-const experience = sortExperience(profile.experience);
 ---
 
 <BaseLayout title="About" description={description}>
@@ -32,45 +29,6 @@ const experience = sortExperience(profile.experience);
         </div>
       ))
     }
-  </section>
-
-  <section aria-label="Experience" class="area-experience">
-    <h2>Experience</h2>
-    <ol class="timeline">
-      {
-        experience.map((entry) => (
-          <li>
-            <div class="entry-head">
-              <h3>{entry.company}</h3>
-              <p class="period">
-                {formatPeriod(entry.start, entry.end)} · {entry.role}
-              </p>
-            </div>
-            {entry.projects.map((project) => (
-              <div class="project">
-                <h4>
-                  {project.name}
-                  {project.context && <span class="context"> ({project.context})</span>}
-                </h4>
-                <ul>
-                  {project.highlights.map((highlight) => (
-                    <li>{highlight}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-
-  <section aria-label="Education" class="area-education">
-    <h2>Education</h2>
-    <p>
-      {profile.education.degree} — {profile.education.school} ({profile.education.start} –{" "}
-      {profile.education.end})
-    </p>
   </section>
 
   <section aria-label="Certifications" class="area-certifications">
@@ -145,45 +103,13 @@ const experience = sortExperience(profile.experience);
     margin-block-start: var(--space-4);
   }
 
-  .period {
-    color: var(--accent-text);
-    font-family: var(--f-mono);
-    font-size: var(--fs-2);
-    font-weight: 700;
-    margin-block: var(--space-1) var(--space-3);
-  }
-
-  .timeline {
-    border-inline-start: 1px solid var(--line);
-    padding-inline-start: var(--space-6);
-    margin-block-start: var(--space-5);
-  }
-
-  .timeline > li {
-    margin-block-start: var(--space-7);
-  }
-
-  .timeline > li:first-child {
-    margin-block-start: 0;
-  }
-
-  .project {
-    margin-block-start: var(--space-4);
-  }
-
-  .context {
-    color: var(--muted);
-    font-weight: 400;
-  }
-
   @media (min-width: 64rem) {
     .about-flow {
       grid-template-columns: 7fr 5fr;
       grid-template-areas:
         "summary skills"
-        "experience experience"
-        "education certifications"
-        "languages contact";
+        "certifications languages"
+        "contact contact";
       column-gap: var(--space-7);
     }
 
@@ -193,14 +119,6 @@ const experience = sortExperience(profile.experience);
 
     .area-skills {
       grid-area: skills;
-    }
-
-    .area-experience {
-      grid-area: experience;
-    }
-
-    .area-education {
-      grid-area: education;
     }
 
     .area-certifications {
@@ -215,28 +133,5 @@ const experience = sortExperience(profile.experience);
       grid-area: contact;
     }
 
-    .timeline > li {
-      display: grid;
-      grid-template-columns: 2fr 3fr;
-      column-gap: var(--space-6);
-    }
-
-    .timeline .entry-head {
-      grid-column: 1;
-      grid-row: 1;
-    }
-
-    .timeline .entry-head h3 {
-      margin-block-start: 0;
-    }
-
-    .timeline .project {
-      grid-column: 2;
-    }
-
-    .timeline .project:first-of-type {
-      grid-row: 1;
-      margin-block-start: 0;
-    }
   }
 </style>

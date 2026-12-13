@@ -39,7 +39,7 @@ Everything is one deployable: the static site produced by `pnpm build`.
 | Content | `src/content/blog/*.md`, `src/content/projects/*.md` | The posts and project entries | Post and Project data |
 | Profile data | `src/data/profile.ts` | Typed portfolio data transcribed from the CV | Profile, Experience |
 | Content helpers | `src/lib/` | Pure functions: published-post filter, sort, tag index, date format, featured selection | Ordering and filtering rules |
-| Layouts and components | `src/layouts/`, `src/components/` | Base layout (head meta, header, footer, theme), cards, timeline | Page chrome, SEO tags |
+| Layouts and components | `src/layouts/`, `src/components/` | Base layout (head meta, header, footer, theme), cards | Page chrome, SEO tags |
 | Pages | `src/pages/` | One file per route (see [Routes](#routes)) | URL structure |
 | Feed | `src/pages/rss.xml.ts` | RSS 2.0 feed of published posts via `@astrojs/rss` | Feed format |
 | Styles | `src/styles/` | Design tokens and global CSS from `cpt-design` | Visual language |
@@ -90,7 +90,7 @@ Final header order: Home, About, Blog, Projects; each entry is added by the stor
 | Route | Source file | Shows | Empty / error state | Oracle | Story |
 |-------|-------------|-------|---------------------|--------|-------|
 | `/` | `src/pages/index.astro` | Name, title, one-paragraph intro, links to `/about`; 3 newest published posts; up to 3 featured projects [assumption: OQ-02] | No published posts → posts block hidden; no featured project → projects block hidden | `tests/unit/posts.test.ts`, `tests/unit/projects.test.ts`; browser-verify pass | US-ABOUT-002, US-BLOG-005, US-PROJ-002 |
-| `/about` | `src/pages/about.astro` | Profile summary, skills by group, experience timeline newest first with work projects, education, certification, languages, contact links | — (data is static and required by type) | `pnpm check` (types); browser-verify pass | US-ABOUT-001 |
+| `/about` | `src/pages/about.astro` | Profile summary, skills by group, certifications, languages, contact links (Experience and Education sections removed by their 2026-12-13 CRs) | — (data is static and required by type) | `pnpm check` (types); browser-verify pass | US-ABOUT-001, US-ABOUT-003, US-ABOUT-004 |
 | `/blog` | `src/pages/blog/index.astro` | Every published post, newest first: title, date, description, tags [assumption: OQ-02] | No published posts → "No posts yet." | `tests/unit/posts.test.ts` | US-BLOG-002 |
 | `/blog/<slug>` | `src/pages/blog/[slug].astro` | Title, publish date, updated date if set, tags (linked), rendered Markdown | Draft post → page not generated in production (404) | `tests/unit/posts.test.ts`; `pnpm check:links` | US-BLOG-001 |
 | `/blog/tags/<tag>` | `src/pages/blog/tags/[tag].astro` | Posts carrying the tag, newest first | Tag used only by drafts → page not generated (404) | `tests/unit/tags.test.ts` | US-BLOG-003 |
@@ -197,7 +197,7 @@ src/content/projects/          one .md per personal project
 src/data/profile.ts            portfolio data from the CV
 src/lib/                       pure helpers (posts, tags, projects, dates)
 src/layouts/                   BaseLayout (head, header, footer)
-src/components/                cards, timeline, tag list, theme toggle, analytics beacon
+src/components/                cards, analytics beacon
 src/pages/                     routes (see Routes)
 src/styles/                    tokens.css, global.css
 tests/unit/                    Vitest tests for src/lib and schemas

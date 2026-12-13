@@ -62,12 +62,13 @@ Recommended: (a) — no hand-typed value, the toggle stays.
 
 ## OQ-04 — How are the web fonts delivered?
 
-The chosen design (`docs/02-reference/design-system.md`) uses Newsreader, Literata and Source Code Pro (SIL Open Font
+The chosen design (`docs/02-reference/design-system.md`) uses Playfair Display, IBM Plex Sans and JetBrains Mono (SIL Open Font
 License, Latin + Vietnamese subsets). ADR-0001 allows no font package. Options: (a) commit the `woff2` files with
 their OFL licence under `public/fonts/` and declare them with `@font-face` — no request to a third party, no new
 dependency; (b) link Google Fonts — no files in the repo, but every visit sends the visitor's IP to Google and adds a
 cross-origin request against the Lighthouse target; (c) system fallbacks only — the design then renders in a
-different face. Recommended: (a).
+different face. Recommended: (a). The families changed with the 2026-12-13 redesign (control-room); the delivery
+question and its recommendation are unchanged.
 
 - **Status**: open
 - **Raised**: 2026-12-12 by cpt-design

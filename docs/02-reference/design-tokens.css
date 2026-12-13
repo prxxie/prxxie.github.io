@@ -1,20 +1,20 @@
-/* generated from seeds d2906858b5c3 — do not edit; run node .agents/scripts/design-tokens.mjs <design-system.md> */
+/* generated from seeds bb768e16da4a — do not edit; run node .agents/scripts/design-tokens.mjs <design-system.md> */
 :root {
-  --accent: #44584c;
-  --accent-fg: #2e2e2d;
-  --accent-fill: #a8c8b4;
-  --accent-soft: #e7f1ea;
-  --accent-text: #44584c;
-  --bg: #fff7ee;
-  --danger: #684a42;
-  --edge: #8b8986;
-  --fg: #2e2e2d;
-  --focus: #71907d;
-  --line: #cdcbc8;
-  --muted: #545250;
-  --panel: #f9f2ea;
-  --success: #4b583e;
-  --warning: #605037;
+  --accent: #894833;
+  --accent-fg: #2c2b29;
+  --accent-fill: #d97757;
+  --accent-soft: #fff0eb;
+  --accent-text: #894833;
+  --bg: #fff8f0;
+  --danger: #7b5146;
+  --edge: #8f8b88;
+  --fg: #393836;
+  --focus: #d37152;
+  --line: #d7d4d1;
+  --muted: #5f5d5a;
+  --panel: #fff5eb;
+  --success: #526440;
+  --warning: #705935;
   --fs-1: 11.52px;
   --fs-2: 14.4px;
   --fs-3: 18px;
@@ -32,36 +32,36 @@
   --space-8: 80px;
   --container: 1500px;
   --measure: 75ch;
-  --radius-1: 4px;
-  --radius-2: 6px;
-  --radius-3: 10px;
-  --shadow-1: 0px 1px 2px 0px rgb(0 0 0 / 0.06);
-  --shadow-2: 0px 2px 6px 0px rgb(0 0 0 / 0.08);
-  --shadow-3: 0px 8px 24px -4px rgb(0 0 0 / 0.12);
+  --radius-1: 12px;
+  --radius-2: 18px;
+  --radius-3: 30px;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
   --dur-1: 120ms;
   --dur-2: 180ms;
   --dur-3: 240ms;
-  --f-display: "Newsreader", serif;
-  --f-body: "Literata", serif;
-  --f-mono: "Source Code Pro", monospace;
+  --f-display: "Playfair Display", serif;
+  --f-body: "IBM Plex Sans", sans-serif;
+  --f-mono: "JetBrains Mono", monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: #aec4b6;
-    --accent-fg: #120c06;
-    --accent-fill: #a8c8b4;
-    --accent-soft: #1a211d;
-    --accent-text: #aec4b6;
-    --bg: #120c06;
-    --danger: #d8b5ab;
-    --edge: #6c6a67;
-    --fg: #f3f1f0;
-    --focus: #6a8976;
-    --line: #494745;
-    --muted: #bfbdbb;
-    --panel: #1a1510;
-    --success: #b5c4a7;
-    --warning: #cdbb9f;
+    --accent: #fdb29a;
+    --accent-fg: #20180e;
+    --accent-fill: #e2805f;
+    --accent-soft: #3e261e;
+    --accent-text: #fdb29a;
+    --bg: #20180e;
+    --danger: #ebbaad;
+    --edge: #777471;
+    --fg: #f8f6f5;
+    --focus: #ce6d4d;
+    --line: #575452;
+    --muted: #c9c7c4;
+    --panel: #292119;
+    --success: #bbd0a7;
+    --warning: #ddc39c;
   }
 }

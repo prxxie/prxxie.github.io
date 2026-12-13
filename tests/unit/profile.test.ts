@@ -46,6 +46,15 @@ describe("profile.experience (AC1)", () => {
   });
 });
 
+describe("profile.certifications (CR-2026-12-13)", () => {
+  it("lists CCARF and CCARP, both passed in 2026", () => {
+    expect(profile.certifications).toEqual([
+      { name: "CCARF", year: 2026 },
+      { name: "CCARP", year: 2026 },
+    ]);
+  });
+});
+
 describe("sortExperience (AC3)", () => {
   it("returns entries by start descending regardless of input order", () => {
     const shuffled = [

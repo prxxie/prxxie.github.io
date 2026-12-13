@@ -11,7 +11,7 @@ const projects = sortProjects(await getCollection("projects"));
   <h1>Projects</h1>
   {
     projects.length === 0 ? (
-      <p>Projects are on the way.</p>
+      <p class="empty">Projects are on the way.</p>
     ) : (
       <ul class="card-list">
         {projects.map((project) => (
@@ -31,6 +31,33 @@ const projects = sortProjects(await getCollection("projects"));
   }
 
   .card-list > li {
-    margin-block-start: var(--space-7);
+    margin-block-start: var(--space-6);
+  }
+
+  .empty {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-2);
+    font-family: var(--f-mono);
+    font-size: var(--fs-2);
+    padding: var(--space-6);
+  }
+
+  @media (min-width: 40rem) {
+    .card-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-5);
+    }
+
+    .card-list > li {
+      margin-block-start: 0;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .card-list {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
   }
 </style>

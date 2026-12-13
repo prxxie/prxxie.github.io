@@ -28,7 +28,19 @@ import { isMain } from "./is-main.mjs";
 
 const SPACING = new Set(["padding", "padding-top", "padding-right", "padding-bottom", "padding-left", "margin", "margin-top", "margin-right", "margin-bottom", "margin-left", "gap", "row-gap", "column-gap", "border-radius"]);
 const KEYWORDS = /^(?:inherit|initial|unset|revert|revert-layer)$/i;
-const COLOUR = /(#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch)\s*\()/i;
+const COLOUR = /(#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|hwb|oklch|oklab|lab|lch|color)\s*\()/i;
+/** A gradient function anywhere but a token declaration is a literal texture (US-DSN-021 AC7). */
+const GRADIENT = /(?:^|[^\w-])(?:-[a-z]+-)?(?:repeating-)?(?:linear|radial|conic)-gradient\s*\(/i;
+/** The 148 CSS Color 4 named colours (US-DSN-032): a whole word in a colour property is a literal judgement. */
+const NAMED_COLOURS = new Set(("aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen").split(" "));
+const NAMED = new RegExp(`\\b(?:${[...NAMED_COLOURS].join("|")})\\b`, "i");
+/** System colours follow the user's forced-colours palette, so they are never a finding (US-DSN-032 § 4). */
+const SYSTEM_COLOURS = new Set(["canvas", "canvastext", "linktext", "visitedtext", "activetext", "buttonface", "buttontext", "buttonborder", "field", "fieldtext", "highlight", "highlighttext", "selecteditem", "selecteditemtext", "mark", "marktext", "graytext", "accentcolor", "accentcolortext"]);
+/** Properties that take a colour: only in these is a named colour a literal (US-DSN-032 § 4); every `border-…` joins `border`. */
+const COLOUR_PROPERTIES = new Set(["color", "background", "background-color", "outline", "outline-color", "box-shadow", "text-shadow", "text-decoration", "text-decoration-color", "caret-color", "accent-color", "column-rule", "column-rule-color", "fill", "stroke", "stop-color", "flood-color", "lighting-color"]);
+const isColourProperty = (property) => COLOUR_PROPERTIES.has(property) || property.startsWith("border-");
+/** A whole attribute value that is a named colour, system colours and keywords excluded. */
+const isNamedAttribute = (value) => { const v = value.trim().toLowerCase(); return NAMED_COLOURS.has(v) && !SYSTEM_COLOURS.has(v); };
 /** A CSS number, exponent included: `1e3px` is one number, not `1` and `3px`. */
 const NUMBER = "-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
 /** The length units this gate reads, in a value and in a record's exception table alike. */
@@ -37,6 +49,10 @@ const LENGTH_UNITS = "px|rem|em|pt|vw|vh|vmin|vmax|ch|ex|cm|mm|in|pc";
 const LENGTH = new RegExp(`${NUMBER}(?:${LENGTH_UNITS})\\b`, "gi");
 /** A text measure: `ch`, the unit a line length is written in. */
 const MEASURE = new RegExp(`${NUMBER}ch\\b`, "gi");
+/** The properties that carry a duration (US-DSN-026): a non-zero time literal there names a speed unchecked. */
+const TIME_PROPERTIES = new Set(["transition", "transition-duration", "transition-delay", "animation", "animation-duration", "animation-delay"]);
+const TIME = new RegExp(`${NUMBER}(?:ms|s)\\b`, "gi");
+const zeroTime = (literal) => /^-?(?:0+(?:\\.0+)?|\\.0+)(?:ms|s)$/i.test(literal);
 /** One value of the record's table: exactly one length, nothing else in the cell. */
 const EXCEPTION_VALUE = new RegExp(`^${NUMBER}(?:${LENGTH_UNITS})$`, "i");
 
@@ -160,7 +176,17 @@ function problemsFor(property, value, exceptions = new Set()) {
   const problems = [];
   if (property.startsWith("--")) return problems;
   const clean = maskStrings(value.replace(/url\([^)]*\)/gi, " "));
+  // A gradient is tested on the masked value, before the colour test (US-DSN-021 AC7): its finding names the token
+  // a finish writes, and a declaration that holds one gradient holds no second finding.
+  if (GRADIENT.test(clean)) return [`literal gradient "${value}" — use var(--finish-…)`];
+  if (TIME_PROPERTIES.has(property)) {
+    const found = [...clean.matchAll(TIME)].map((match) => match[0]).filter((literal) => !zeroTime(literal));
+    if (found.length) return found.map((literal) => `literal duration "${literal}" — use var(--dur-…)`);
+  }
   if (COLOUR.test(clean)) return [`literal colour "${value}" — use a token`];
+  // A named colour is judged only where a colour belongs, and on the value with var() references blanked, so
+  // `var(--red)` is a token while a named fallback `var(--x, red)` stays a literal (US-DSN-032).
+  if (isColourProperty(property) && NAMED.test(withoutVarReferences(clean))) return [`literal colour "${value}" — use a token`];
   if (property === "font-family" && !/^\s*var\(--f-/.test(clean) && !KEYWORDS.test(clean.trim())) {
     return [`literal font-family "${value}" — use var(--f-…)`];
   }
@@ -209,18 +235,198 @@ function addProblems(target, text, baseLine, { exceptions = new Set(), propertyF
  * declarations examined (token declarations included, so a report is not silently empty) and `declared` counts the
  * findings a record's exception table kept out of the report.
  */
-export function scan(source, { file = "input", kind = file.endsWith(".css") ? "css" : "html", exceptions = new Set() } = {}) {
-  const masked = maskComments(source);
+/**
+ * The script gate's colour shapes (US-DSN-027 § 4): a hex in any written length, a colour function call, and a
+ * `0x` literal of exactly six hex digits. The hex lookbehind keeps `&#123;` entities and the lookahead keeps
+ * `#count`-heads and five/seven-digit strings out; `0x` handling lives in the lexer, which knows a trailing
+ * `n` (BigInt) or an eighth digit makes it not a colour.
+ */
+const SCRIPT_HEX = /(?<![\w&])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])/gi;
+const SCRIPT_FUNCTION = /\b(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch)\s*\([^)]*\)/gi;
+const GENERATED_MODULE = /^\/\/ generated from seeds [0-9a-f]{12}\b/;
+const ALLOW_COMMENT = /check-tokens:\s*allow\b([^\n]*)/;
+
+/**
+ * Lex a script's literals: every string, every template text part and every `0x` number, with line numbers,
+ * plus its comments (the allow exceptions read them). `${}` expressions are lexed as code, so a colour in an
+ * expression is found at its own line. Regex literals are not parsed — a quote inside one can confuse the
+ * scan, which the contract accepts; strings, templates and comments nest correctly.
+ */
+function scriptLiterals(source) {
+  const entries = [];
+  const comments = [];
+  let checked = 0;
+  let i = 0;
+  let line = 1;
+  const step = (count) => {
+    for (let n = 0; n < count && i < source.length; n += 1, i += 1) if (source[i] === "\n") line += 1;
+  };
+  function lexString(quote) {
+    const startLine = line;
+    step(1);
+    const start = i;
+    while (i < source.length && source[i] !== quote && source[i] !== "\n") {
+      if (source[i] === "\\") step(2);
+      else step(1);
+    }
+    entries.push({ kind: "string", text: source.slice(start, i), line: startLine });
+    checked += 1;
+    if (source[i] === quote) step(1);
+  }
+  function lexTemplate() {
+    step(1);
+    let partStart = i;
+    let partLine = line;
+    const flush = (end) => {
+      entries.push({ kind: "template", text: source.slice(partStart, end), line: partLine });
+      checked += 1;
+    };
+    while (i < source.length) {
+      const ch = source[i];
+      if (ch === "\\") {
+        step(2);
+      } else if (ch === "`") {
+        flush(i);
+        step(1);
+        return;
+      } else if (ch === "$" && source[i + 1] === "{") {
+        flush(i);
+        step(2);
+        lexCode(true);
+        partStart = i;
+        partLine = line;
+      } else {
+        step(1);
+      }
+    }
+    flush(i);
+  }
+  function lexHexNumber() {
+    const startLine = line;
+    const start = i;
+    step(2);
+    while (i < source.length && /[0-9a-fA-F_]/.test(source[i])) step(1);
+    let bigint = false;
+    if (source[i] === "n") {
+      bigint = true;
+      step(1);
+    }
+    entries.push({ kind: "number", text: source.slice(start, i), line: startLine, bigint });
+    checked += 1;
+  }
+  function lexCode(stopAtBrace) {
+    let depth = 0;
+    while (i < source.length) {
+      const ch = source[i];
+      if (ch === "\n") {
+        step(1);
+      } else if (ch === "/" && source[i + 1] === "/") {
+        const start = i;
+        const startLine = line;
+        while (i < source.length && source[i] !== "\n") i += 1;
+        comments.push({ line: startLine, endLine: startLine, start, end: i, text: source.slice(start, i) });
+      } else if (ch === "/" && source[i + 1] === "*") {
+        const start = i;
+        const startLine = line;
+        step(2);
+        while (i < source.length && !(source[i] === "*" && source[i + 1] === "/")) step(1);
+        step(2);
+        comments.push({ line: startLine, endLine: line, start, end: i, text: source.slice(start, i) });
+      } else if (ch === "'" || ch === '"') {
+        lexString(ch);
+      } else if (ch === "`") {
+        lexTemplate();
+      } else if (ch === "}") {
+        if (stopAtBrace && depth === 0) {
+          step(1);
+          return;
+        }
+        depth -= 1;
+        step(1);
+      } else if (ch === "{") {
+        depth += 1;
+        step(1);
+      } else if (ch === "0" && (source[i + 1] === "x" || source[i + 1] === "X") && !/[\w$.]/.test(source[i - 1] ?? "")) {
+        lexHexNumber();
+      } else {
+        step(1);
+      }
+    }
+  }
+  lexCode(false);
+  return { entries, comments, checked };
+}
+
+/**
+ * One script body's findings and allowances, at absolute lines (`baseLine` is the body's first line in its
+ * file). An allow needs a reason and sits on the literal's line or alone on the line above it; a bare
+ * same-line allow keeps the finding and says why in the message.
+ */
+function scriptFindings(source, baseLine = 1) {
+  const { entries, comments, checked } = scriptLiterals(source);
+  const lineStarts = [0];
+  for (let at = 0; at < source.length; at += 1) if (source[at] === "\n") lineStarts.push(at + 1);
+  const allows = [];
+  for (const comment of comments) {
+    const match = ALLOW_COMMENT.exec(comment.text);
+    if (!match) continue;
+    const before = source.slice(lineStarts[comment.line - 1] ?? 0, comment.start);
+    const lineEnd = lineStarts[comment.endLine] === undefined ? source.length : (lineStarts[comment.endLine] ?? source.length + 1) - 1;
+    const after = source.slice(comment.end, Math.max(comment.end, lineEnd));
+    allows.push({ line: comment.line, ownLine: before.trim() === "" && after.trim() === "", reason: match[1].trim() });
+  }
+  const findings = [];
+  for (const entry of entries) {
+    if (entry.kind === "number") {
+      if (!entry.bigint && entry.text.slice(2).replace(/_/g, "").length === 6) findings.push({ line: entry.line, literal: entry.text });
+      continue;
+    }
+    for (const pattern of [SCRIPT_HEX, SCRIPT_FUNCTION]) {
+      for (const match of entry.text.matchAll(pattern)) {
+        const extra = entry.text.slice(0, match.index).split("\n").length - 1;
+        findings.push({ line: entry.line + extra, literal: match[0] });
+      }
+    }
+  }
+  const problems = [];
+  const allowed = [];
+  for (const finding of findings) {
+    const allow = allows.find((candidate) => candidate.reason && (candidate.line === finding.line || (candidate.ownLine && candidate.line === finding.line - 1)));
+    if (allow) {
+      allowed.push({ line: baseLine + finding.line - 1, literal: finding.literal, reason: allow.reason });
+    } else {
+      const bare = allows.some((candidate) => candidate.line === finding.line && !candidate.reason);
+      problems.push({
+        line: baseLine + finding.line - 1,
+        message: `literal colour "${finding.literal}" — use the tokens module${bare ? " (the allow comment has no reason)" : ""}`,
+      });
+    }
+  }
+  return { problems, allowed, checked };
+}
+
+const kindOfFile = (file) => {
+  const ext = path.extname(file).toLowerCase();
+  return ext === ".css" ? "css" : ext === ".js" || ext === ".mjs" || ext === ".ts" ? "script" : "html";
+};
+
+export function scan(source, { file = "input", kind = kindOfFile(file), exceptions = new Set() } = {}) {
   const problems = [];
   let checked = 0;
   let declared = 0;
+  const allowed = [];
+  if (kind === "script") {
+    const found = scriptFindings(source);
+    return { problems: found.problems, checked: found.checked, declared: 0, allowed: found.allowed };
+  }
+  const masked = maskComments(source);
   const add = (text, baseLine) => {
     declared += addProblems(problems, text, baseLine, { exceptions });
   };
   if (kind === "css") {
     checked += declarations(masked).length;
     add(masked, 1);
-    return { problems, checked, declared };
+    return { problems, checked, declared, allowed };
   }
   for (const match of masked.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
     const body = match[1];
@@ -237,14 +443,31 @@ export function scan(source, { file = "input", kind = file.endsWith(".css") ? "c
       add(value, line);
     } else {
       checked += 1;
-      if (COLOUR.test(value)) problems.push({ line, message: `literal ${attribute} colour "${value}" — use a token` });
+      if (COLOUR.test(value) || isNamedAttribute(value)) problems.push({ line, message: `literal ${attribute} colour "${value}" — use a token` });
     }
   }
-  return { problems, checked, declared };
+  // Inline scripts are code (US-DSN-027): classic and module bodies are lexed at HTML line numbers, while
+  // data blocks (JSON, import maps) and external files are not code and are never read.
+  for (const match of masked.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const attrs = match[1];
+    if (/\bsrc\s*=/i.test(attrs)) continue;
+    const typeMatch = /\btype\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    const type = (typeMatch?.[1] ?? typeMatch?.[2] ?? "").trim().toLowerCase();
+    const readable = type === "" || type === "module" || type.endsWith("/javascript") || type.endsWith("+javascript") || type.endsWith("/ecmascript");
+    if (!readable) continue;
+    const bodyStart = match.index + match[0].indexOf(">") + 1;
+    const body = source.slice(bodyStart, bodyStart + match[2].length);
+    if (GENERATED_MODULE.test(body.split("\n")[0] ?? "")) continue;
+    const found = scriptFindings(body, lineAt(masked, bodyStart));
+    checked += found.checked;
+    problems.push(...found.problems);
+    allowed.push(...found.allowed);
+  }
+  return { problems, checked, declared, allowed };
 }
 
 function usage() {
-  process.stderr.write("usage: check-tokens.mjs <file.html|file.css>\n");
+  process.stderr.write("usage: check-tokens.mjs <file.html|file.css|file.js|file.mjs|file.ts>\n");
 }
 
 if (isMain(import.meta.url)) {
@@ -258,15 +481,27 @@ if (isMain(import.meta.url)) {
   } else {
     const source = fs.readFileSync(file, "utf8");
     const exceptions = declaredExceptions(file);
-    const { problems, checked, declared } = scan(source, { file, kind: path.extname(file).toLowerCase() === ".css" ? "css" : "html", exceptions });
-    const honoured = declared ? ` (${declared} declared exception${declared === 1 ? "" : "s"} honoured)` : "";
-    for (const problem of problems) process.stdout.write(`FAIL ${file}:${problem.line}: ${problem.message}\n`);
-    if (problems.length) {
-      process.stdout.write(`check-tokens: ${problems.length} literal value(s) in ${file}${honoured}\n`);
-      process.exitCode = 1;
-    } else {
-      process.stdout.write(`ok   ${file}: ${checked} declaration(s), no literal colour, font or spacing value${honoured}\n`);
+    const kind = kindOfFile(file);
+    // The generated tokens module is the one script the gate never reads: its hexes are the tokens themselves.
+    if (kind === "script" && GENERATED_MODULE.test(source.split("\n")[0] ?? "")) {
+      process.stdout.write(`ok   ${file}: generated tokens module — not read\n`);
       process.exitCode = 0;
+    } else {
+      const { problems, checked, declared, allowed = [] } = scan(source, { file, kind, exceptions });
+      const honoured = declared ? ` (${declared} declared exception${declared === 1 ? "" : "s"} honoured)` : "";
+      const allowance = allowed.length ? ` (${allowed.length} allowed)` : "";
+      for (const entry of allowed) process.stdout.write(`allowed ${file}:${entry.line}: ${entry.literal} — ${entry.reason}\n`);
+      for (const problem of problems) process.stdout.write(`FAIL ${file}:${problem.line}: ${problem.message}\n`);
+      if (problems.length) {
+        process.stdout.write(`check-tokens: ${problems.length} literal value(s) in ${file}${honoured}\n`);
+        process.exitCode = 1;
+      } else if (kind === "script") {
+        process.stdout.write(`ok   ${file}: ${checked} literal(s) read, no literal colour${allowance}${honoured}\n`);
+        process.exitCode = 0;
+      } else {
+        process.stdout.write(`ok   ${file}: ${checked} declaration(s), no literal colour, font, spacing or duration value${honoured}${allowance}\n`);
+        process.exitCode = 0;
+      }
     }
   }
 }

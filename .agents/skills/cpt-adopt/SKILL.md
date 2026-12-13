@@ -35,7 +35,10 @@ one, do steps 1–2 yourself.
 
 1. **Inventory before reading.** List the manifests and entrypoints, the routes or commands, the schema and
    migrations, the tests, the CI and deploy files, and every doc file that already exists. `references/codebase-signals.md`
-   maps file names to the facts they carry and the brief section each fact belongs in.
+   maps file names to the facts they carry and the brief section each fact belongs in. The manifest and lockfile
+   inventory is handed to `cpt-research` for its § 5 dependency audit (license, maintenance, CVE/deprecation,
+   compatibility) — adopt lists what is there, research grades it; an end-of-life or unmaintained dependency lands
+   as a § 7 gap there, not as a silent removal here.
 2. **Follow the entrypoints, not the folder tree.** Start from what runs (`main`, `app`, `index`, `cmd/`, a CLI
    entrypoint, a `Makefile` target) and read outward one layer at a time. Skim tests before implementations: tests
    state intended behavior in the fewest words.

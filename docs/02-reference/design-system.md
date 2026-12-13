@@ -21,7 +21,7 @@ space-base: 8
 density: airy
 radius: 12
 elevation: flat
-motion: 1
+motion: 3
 surface: page
 overrides:
 out-css: docs/02-reference/design-tokens.css
@@ -95,10 +95,10 @@ All three passed `check-tells.mjs` and `check-fonts.mjs`; every pair differs on 
 
 Roles and what may use them:
 
-- `--bg` the page; `--panel` code blocks, the project card body and the timeline marker; `--accent-soft` the background
+- `--bg` the page; `--panel` code blocks and the project card body; `--accent-soft` the background
   of a highlighted line or `:target` heading.
 - `--fg` all text; `--muted` dates, reading time, tag counts, footer text — never body copy.
-- `--accent` / `--accent-text` links, the current nav item, the timeline year. It is the brand solved to ≥ 4.5:1.
+- `--accent` / `--accent-text` links and the current nav item. It is the brand solved to ≥ 4.5:1.
 - `--accent-fill` the brand itself (the Anthropic-referenced clay), solved per mode — a filled button or a
   selected tag chip, with `--accent-fg` on it. Against the paper ground the seed sits at 2.96:1, so it is a
   surface behind `--accent-fg` text only, never text on its own; a filled control also carries `--edge` so its
@@ -172,8 +172,7 @@ Line height: 1.6 for body text, 1.2 for headings. Headings are sentence case in 
 - Container: the header, footer and the project grid are capped at `var(--container)` with `--space-4` gutters
   (`--space-5` from the tablet breakpoint).
 - Breakpoints: `40rem` (tablet: project grid goes to 2 columns, gutters widen) and `64rem` (desktop: project grid 3
-  columns, the home hero and the About grid gain their second column, and the timeline puts the period
-  beside the entry instead of above it).
+  columns, and the home hero and the About grid gain their second column).
 - Single column below `40rem`; nothing scrolls sideways at 320 px except a code block, which scrolls inside itself.
 - Stroke widths are not tokens: borders and rules are `1px`, the focus outline `2px` with a `2px` offset.
 - Finish: `flat` — the paper ground carries no texture and writes no finish token; panels are `--panel`
@@ -182,9 +181,9 @@ Line height: 1.6 for body text, 1.2 for headings. Headings are sentence case in 
   - Home: one hero panel — name/title/summary/CTA in the main column, the status ledger in a side column from
     `64rem`; below it, "Latest posts" and "Featured projects" as ruled sections whose heading row carries the
     "All posts" / "All projects" link opposite the heading.
-  - About: grid areas `summary | skills`, full-width `experience`, then `education | certifications` and
-    `languages | contact` pairs from `64rem`; Skills is a `--panel` with a `--radius-2` edge. The experience
-    timeline is a ruled rail: period in accent mono above each entry on small screens, beside it from `64rem`.
+  - About: grid areas `summary | skills` and `certifications | languages` pairs from `64rem`, with contact
+    spanning the last row; Skills is a `--panel` with a `--radius-2` edge. (Experience and Education removed
+    by their 2026-12-13 CRs.)
   - Blog index and post lists: entries separated by `--line` rules, meta (date, tags) in mono `--fs-2`.
     A post page sets its date/tags as `--panel` chips and a code block as a `--panel` with `--radius-1`.
   - Projects: the card grid above; the empty state is one `--panel` reading "Projects are on the way."
@@ -204,16 +203,21 @@ paper steps and `--line` rules, as fields separate on a printed page. A project 
 
 ## Shapes
 
-`--radius-1` (12 px) for code blocks, tag chips and buttons — a soft paper corner. `--radius-2` (18 px) for
+`--radius-1` (12 px) for code blocks, tag chips and filled buttons — a soft paper corner. `--radius-2` (18 px) for
 project cards, the hero panel, the status ledger and the skills panel, the largest surfaces a person reads
-whole. `--radius-3` (30 px) only for the small stack chips inside a project card. Rules, the timeline line,
-images and the header are square.
+whole. `--radius-3` (30 px) for the small stack chips inside a project card and the circular theme toggle.
+Rules, images and the header are square.
 
 ## Motion
 
-Motion seed 1 — almost still. `--dur-1` (120 ms) for colour change on hover; `--dur-2` (180 ms) for
-nothing yet; `--dur-3` (240 ms) is the ceiling for any future entrance. Easing `ease-out`. Every transition sits inside
-`@media (prefers-reduced-motion: no-preference)`. The theme switch never animates; nothing animates on scroll or on load.
+Motion seed 3 — almost still, with one deliberate exception. `--dur-1` (200 ms) for colour change on hover and
+the brand typing delay; `--dur-2` (300 ms) is unused yet; `--dur-3` (400 ms) is the ceiling for any entrance,
+at the web budget's limit. Easing `ease-out` for transitions, inside
+`@media (prefers-reduced-motion: no-preference)`. The theme switch never animates; nothing animates on scroll.
+The one load animation is the header brand, at the owner's request: `prxxie` types itself in six steps in the
+mono face (`--dur-3`, `--dur-1` delay, clip-path reveal, no JavaScript), and once the last step lands an
+underscore caret in `--accent-text` behind it blinks on the same `--dur-3` cycle. Under
+`prefers-reduced-motion: reduce` both animations are off: the full word and a static `_` render immediately.
 
 ## Voice
 
@@ -233,13 +237,12 @@ no loading state and no form errors; `—` means the state cannot occur.
 |-----------|---|---|---|---|---|---|---|---|
 | Text link | `--accent`, underlined | underline thickens | `--focus` outline | `--fg` | — | — | — | — |
 | Nav item | `--fg`, no underline | `--accent` | `--focus` outline | current page: `--accent`, underline, `aria-current="page"` | — | — | — | — |
-| Theme toggle (button, no fill) | `--fg` icon, 1 px `--edge` border, `--radius-1` | `--accent-soft` ground | `--focus` outline | `--panel` ground | — | — | — | — |
+| Theme toggle (button, no fill) | `--fg` icon, 1 px `--edge` border, circular (`--radius-3`) | `--accent-soft` ground | `--focus` outline | `--panel` ground | — | — | — | — |
 | Filled button (rare) | `--accent-fill`, `--accent-fg`, 1 px `--edge` | `--accent-soft` border | `--focus` outline | `--panel` | `--muted` text, no fill | — | — | — |
 | Post list item | title `--fs-4` display face, date and tags `--fs-2` `--muted` | title `--accent` | `--focus` outline on the title link | — | — | — | "No posts yet." | — |
 | Tag chip | `--fs-2`, 1 px `--line`, `--radius-1` | `--accent` text | `--focus` outline | current tag: `--accent-fill` + `--accent-fg`, 1 px `--edge`, `aria-current="page"` | — | — | — | — |
 | Status ledger (home hero) | mono `--fs-2` rows on `--bg` inside the hero `--panel`, 1 px `--line`, `--radius-2`; dot in `--accent-fill` plus its word | — | — | — | — | — | — | — |
 | Project card | `--panel`, 1 px `--line`, `--radius-2`, flat (no shadow) | `--edge` border | `--focus` outline on the card's main link | — | — | — | "No projects yet — they appear here as they go live." | — |
-| Timeline entry | period `--accent` `--fs-2`, role `--fs-4`, rule `--line` | — | — | — | — | — | — | — |
 | Code block | `--panel`, `--f-mono` `--fs-2`, `--radius-1`, scrolls inside | — | scroll region focusable with `--focus` outline | — | — | — | — | — |
 | 404 page | heading "Page not found", link home | — | — | — | — | — | — | the page itself is the error state |
 

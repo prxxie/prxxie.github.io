@@ -54,7 +54,12 @@ const year = new Date().getFullYear();
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
-      <a class="site-brand" href="/">prxxie</a>
+      <a class="site-brand" href="/">
+        <span class="brand-type">
+          <span class="brand-text">prxxie</span>
+          <span class="brand-caret" aria-hidden="true">_</span>
+        </span>
+      </a>
       <div class="site-tools">
         <nav class="site-nav" aria-label="Primary">
           <ul>
@@ -77,8 +82,26 @@ const year = new Date().getFullYear();
           class="theme-toggle"
           type="button"
           aria-label="Switch to dark theme"
+          title="Switch to dark theme"
         >
-          <span id="theme-toggle-label">Switch to dark theme</span>
+          <span data-icon="moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 0 0-9-9Z" />
+            </svg>
+          </span>
+          <span data-icon="sun" aria-hidden="true" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+          </span>
         </button>
       </div>
     </header>
@@ -95,7 +118,8 @@ const year = new Date().getFullYear();
     </footer>
     <script>
       const toggle = document.getElementById("theme-toggle");
-      const toggleLabel = document.getElementById("theme-toggle-label");
+      const sunIcon = toggle?.querySelector('[data-icon="sun"]');
+      const moonIcon = toggle?.querySelector('[data-icon="moon"]');
 
       function effectiveTheme() {
         const attr = document.documentElement.dataset.theme;
@@ -103,19 +127,24 @@ const year = new Date().getFullYear();
         return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       }
 
-      function syncToggleLabel() {
-        if (!toggle || !toggleLabel) return;
-        const next = effectiveTheme() === "dark" ? "light" : "dark";
+      function syncToggle() {
+        if (!toggle) return;
+        const current = effectiveTheme();
+        const next = current === "dark" ? "light" : "dark";
         const text = `Switch to ${next} theme`;
         toggle.setAttribute("aria-label", text);
-        toggleLabel.textContent = text;
+        toggle.title = text;
+        if (sunIcon && moonIcon) {
+          sunIcon.toggleAttribute("hidden", current !== "dark");
+          moonIcon.toggleAttribute("hidden", current === "dark");
+        }
       }
 
-      syncToggleLabel();
+      syncToggle();
       window
         .matchMedia("(prefers-color-scheme: dark)")
         .addEventListener("change", () => {
-          if (!document.documentElement.dataset.theme) syncToggleLabel();
+          if (!document.documentElement.dataset.theme) syncToggle();
         });
       toggle?.addEventListener("click", () => {
         const next = effectiveTheme() === "dark" ? "light" : "dark";
@@ -125,7 +154,7 @@ const year = new Date().getFullYear();
         } catch {
           // Storage unavailable (private mode): the toggle still flips this page.
         }
-        syncToggleLabel();
+        syncToggle();
       });
     </script>
     <AnalyticsBeacon />

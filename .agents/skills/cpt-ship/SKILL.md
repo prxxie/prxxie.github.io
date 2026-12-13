@@ -42,9 +42,7 @@ Set story `status: in-progress`. Create the branch per `.agents/rules/04-git.md`
 
 A lane is one dependency chain from `docs/03-stories/delivery-plan.md`. A story it waits on, or one that waits on it, must
 not be `in-progress` — that is an R8 failure, so finish or park it first. An independent lane, and a branch of its own lane,
-may run at the same time; run `verify-docs.mjs` after both status changes and expect no lane error. A shared `refs` warning
-is the remaining risk: split the edited docs between the two stories, or run them one after the other — `--strict` fails on
-that warning, so a CI running it will not let the pair merge as-is.
+may run at the same time; run `verify-docs.mjs` after both status changes and expect no lane error. A shared `refs` warning fails `--strict`: split the edited docs between the stories, or sequence them.
 
 ## 4. Build — tests first
 
@@ -57,6 +55,10 @@ Foundation stories and stories with many small similar criteria may batch: all t
 implement (rule 05 § 1) — say so in the report.
 
 Then: edge cases and unhappy paths from § 5. Follow rules 05 (testing) and 06 (security).
+
+**New dependency?** Run `cpt-research` scoped to that library first — one § 5 row (pinned version, license,
+maintenance, compatibility, CVE/deprecation, alternative considered) — and get rule 06 approval before any manifest
+changes. A version bump needs the same row re-checked.
 
 **Discovered a gap?** If the story or docs do not say what to do and the answer would change behavior: stop, record
 an open question (`cpt-decide`), and ask the user. Do not pick an answer silently.

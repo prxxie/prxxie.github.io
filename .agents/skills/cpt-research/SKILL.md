@@ -1,6 +1,6 @@
 ---
 name: cpt-research
-description: Find the facts the brief cannot hold — behaviour of a third-party API, business rules that exist only in an old repository, trade-offs between architecture options — and record each with its source in docs/00-source/research.md. Use after cpt-interview (or before cpt-docs on an adopted codebase) when a docs step needs a fact nobody supplied, and the web or the code can answer it.
+description: Find the facts the brief cannot hold — behaviour of a third-party API, whether a candidate or existing library is safe to adopt or keep, business rules that exist only in an old repository, trade-offs between architecture options — and record each with its source in docs/00-source/research.md. Use after cpt-interview (or before cpt-docs on an adopted codebase) when a docs step needs a fact nobody supplied, and the web or the code can answer it.
 ---
 
 # cpt-research
@@ -27,13 +27,22 @@ product document is the failure mode of this skill.
 
 1. **List the questions.** Read the brief and the open questions; write the facts the doc set will need but nobody
    supplied — one line each, with why it matters. Refuse the vague ones ("research the market") — the scope is what
-   the project must integrate with, what rules its data obeys, and what it must decide.
+   the project must integrate with, what rules its data obeys, and what it must decide. Adopting a library, bumping
+   one, or auditing the dependencies an adopted repository already carries are questions too — name the library or
+   the manifest, never "check the dependencies" in the abstract.
 2. **Read the code for rules it never states.** Validation, pricing and rounding, state machines and their illegal
    transitions, permission checks, scheduled jobs, default values. Each rule is `[source: path/to/file#line]` evidence
    with high/medium/low confidence; a rule you only guessed from names is low and belongs in § 7.
-3. **Read the official documentation of every service the brief names.** Pin the API version or the read date. For an
-   open stack question, read the primary docs of each candidate — not blog posts about them — and record what the
-   proof would be, not what a marketing page claims.
+3. **Read the official documentation of every service the brief names, and of every library in scope.** Pin the API
+   or library version or the read date. For each library — a candidate to adopt, or one already in the
+   manifests and lockfiles of an adopted (or generated) repository — record one § 5 row: pinned version, license,
+   maintenance and support evidence, runtime/framework compatibility, known CVEs or deprecations, and the
+   standard-library or existing-dependency alternative considered. License, maintenance and safety claims come from
+   the official docs, the registry page, release notes or an official advisory — never download counts, stars, or a
+   blog post alone. An end-of-life, unmaintained, known-CVE or license-incompatible dependency is a § 7 gap, never a
+   silent replacement: adopting or swapping a library needs the rule 06 approval, and the § 5 row is its evidence.
+   For an open stack question, read the primary docs of each candidate — not blog posts about them — and record what
+   the proof would be, not what a marketing page claims.
 4. **Compare the architecture options** on the criteria the project actually has (team size, deadline, cost, existing
    skills, data residency). At least two options, each with its trade-offs and cost; a recommendation is advice to
    `cpt-decide`, never a decision.

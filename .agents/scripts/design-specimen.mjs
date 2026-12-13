@@ -3,20 +3,31 @@
  * Show two or three directions side by side, each drawn from the tokens its own seeds generate, on the same blocks and
  * the same words — so a person chooses by looking instead of by reading a table of names (ADR-0018 decisions 1 and 2).
  *
- * The five axes a direction may differ on are read from the seeds, never declared:
+ * The eight axes a direction may differ on are read from the seeds, never declared:
  *
  *   temperature  `color-neutral` — warm · cool · pure, measured on the ground the tokens paint: two directions whose
  *                grounds are within ΔE_ok 0.02 of each other have not changed it (a tint of 0 leaves every direction
  *                the same near-white, US-DSN-012 AC6)
  *   contrast     the accent's ratio against the ground, in the `ground-default` mode — quiet < 3:1 · measured 3:1…7:1 ·
  *                loud > 7:1
+ *   chroma       `chroma-curve` — bell · even · vivid · muted, `bell` when the record names none
+ *   rhythm       `ladder` — even · high-key · low-key, `even` when the record names none
  *   type-genre   the `category` of `font-display` in `fonts-vi.csv` — serif · sans-serif · display · handwriting ·
  *                monospace · unknown
  *   density      `density` — compact · regular · airy
  *   shape        `radius` — square 0 · soft 1…8 · round > 8
+ *   finish       `finish` — flat · gradient · grain, `flat` when the record names none (US-DSN-021)
  *
- * Two directions that share four or five of the five are the same direction twice, so the page is refused: a specimen
- * that shows one look three times is a formality, not a choice.
+ * Two directions that share seven of the eight are the same direction twice, so the page is refused: a specimen that
+ * shows one look three times is a formality, not a choice.
+ *
+ * Each direction draws the surface its seeds name (`surface` — page · dashboard · web-game, `page` when none is named)
+ * around the fragments the direction itself writes in the body of its seeds file: a `## Composition` fenced `css` block
+ * (its layout of that surface) and a `## Signature` fenced `html` block (its one memorable element). Both are written,
+ * never picked from a list — neither is a seed, and neither moves a token byte. They are rendered as written, scoped to
+ * the direction's own section, and gated the way a built page is: the token gate (`scan()`), an allow-list for the HTML
+ * elements and CSS at-rules, and a 4096-byte cap. A direction that writes no fragment draws the skeleton's plain flow
+ * and says so. One run shows one surface; a dashboard whose tokens are missing is refused by name.
  *
  * The tokens come from `build()` in memory; this script writes no token file, embeds no web font and makes no network
  * request. Each direction's declarations are scoped to its own `<section>`, so `--bg`, `--fg`, `--f-body` and `--fs-3`
@@ -46,8 +57,8 @@
  * `--out` may not be a symbolic link, may not resolve (after `realpath`) to one of this run's inputs, and may
  * overwrite only a page that starts with the exact preamble this script writes, marker included.
  *
- * Exit codes: 0 = written, 1 = two directions are too close, 2 = usage, seed error, a refused `--out` or a write
- * failure. Node standard library only (NFR-03).
+ * Exit codes: 0 = written, 1 = two directions are too close, 2 = usage, seed error, a refused fragment, mixed surfaces,
+ * a missing surface token, a refused `--out` or a write failure. Node standard library only (NFR-03).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -55,6 +66,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { ratio } from "./check-contrast.mjs";
+import { scan } from "./check-tokens.mjs";
 import { readFontList } from "./check-fonts.mjs";
 import { build, deltaEok } from "./design-tokens.mjs";
 import { readSeeds } from "./design-seeds.mjs";
@@ -87,13 +99,16 @@ const STATE_HINT = {
 const PARAGRAPH_CAP = 600;
 const ACTION_FALLBACK = { vi: "Bắt đầu", en: "Get started" };
 
-/** The five axes and the values each may take; `cpt-design/references/axes.md` states the same table for a reader. */
+/** The eight axes and the values each may take; `cpt-design/references/axes.md` states the same table for a reader. */
 export const AXES = [
   { id: "temperature", source: "`color-neutral`, measured on the ground", values: ["warm", "cool", "pure"] },
   { id: "contrast", source: "the accent's ratio against the ground, in the `ground-default` mode", values: ["quiet", "measured", "loud"] },
+  { id: "chroma", source: "`chroma-curve`, or `bell` when the record names none", values: ["bell", "even", "vivid", "muted"] },
+  { id: "rhythm", source: "`ladder`, or `even` when the record names none", values: ["even", "high-key", "low-key"] },
   { id: "type-genre", source: "`font-display`'s category in `fonts-vi.csv`", values: ["serif", "sans-serif", "display", "handwriting", "monospace", "unknown"] },
   { id: "density", source: "`density`", values: ["compact", "regular", "airy"] },
   { id: "shape", source: "`radius`", values: ["square", "soft", "round"] },
+  { id: "finish", source: "`finish`, or `flat` when the record names none", values: ["flat", "gradient", "grain"] },
 ];
 
 /** `quiet` under 3:1, `measured` up to 7:1, `loud` above it. */
@@ -113,20 +128,23 @@ function declarations(css) {
   return new Map([...block[1].matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]));
 }
 
-/** One direction's five axis values, read from its seeds and the tokens they generated. `tokens` is the light `:root`
+/** One direction's eight axis values, read from its seeds and the tokens they generated. `tokens` is the light `:root`
  *  set `build()` writes, so both colours the contrast axis needs are always in it. */
 export function axes(seeds, tokens, list) {
   return {
     temperature: seeds.colorNeutral,
     contrast: contrastValue(ratio(tokens.get("accent-fill"), tokens.get("bg"))),
+    chroma: seeds.chromaCurve,
+    rhythm: seeds.ladder,
     "type-genre": genreValue(seeds.fontDisplay, list),
     density: seeds.density,
     shape: shapeValue(seeds.radius),
+    finish: seeds.finish ?? "flat",
   };
 }
 
 /**
- * The axes two directions share. Four of them are their own value; `temperature` is measured on the ground, so two
+ * The axes two directions share. Seven of them are their own value; `temperature` is measured on the ground, so two
  * directions that name different neutrals but paint the same ground — the near-white a `ground-tint` of 0 leaves every
  * direction with — share it (US-DSN-012 AC6). `first` and `second` are `{values, ground}`.
  */
@@ -299,6 +317,147 @@ function plainBody(text) {
   return String(text).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
 }
 
+/**
+ * The fragments a seeds file writes in its body (US-DSN-025 § 4): a `## Composition` section holding one fenced `css`
+ * block and a `## Signature` section holding one fenced `html` block, each with an optional prose paragraph above the
+ * fence. A section runs to the next `## ` heading outside a fence, the first occurrence of a heading wins, and both
+ * sections are optional. Lines are absolute in the seeds file (front matter counted), so a refusal can name the exact
+ * line. `caption` is the prose through `plain()`, capped at 160 characters; `bytes` is the block's byte length.
+ */
+export function readFragments(text) {
+  const lines = String(text).split("\n");
+  let start = 0;
+  if ((lines[0] ?? "").trim() === "---") {
+    const close = lines.findIndex((line, i) => i > 0 && line.trim() === "---");
+    if (close >= 0) start = close + 1;
+  }
+  const found = new Map();
+  let current = null;
+  let fence = null;
+  for (let i = start; i < lines.length; i += 1) {
+    const raw = lines[i];
+    if (fence) {
+      if (/^\s*```/.test(raw)) {
+        fence.section.fences.push(fence);
+        fence = null;
+      } else {
+        fence.content.push(raw);
+      }
+      continue;
+    }
+    const heading = /^##\s+(Composition|Signature)\s*$/.exec(raw.trim());
+    if (heading) {
+      const name = heading[1];
+      if (found.has(name)) {
+        current = { sink: true };
+      } else {
+        current = { name, headingLine: i + 1, prose: [], fences: [] };
+        found.set(name, current);
+      }
+      continue;
+    }
+    if (/^##\s+/.test(raw.trim())) {
+      current = null;
+      continue;
+    }
+    if (current && !current.sink) {
+      const open = /^\s*```(\S*)\s*$/.exec(raw);
+      if (open) {
+        fence = { section: current, lang: open[1] ?? "", line: i + 1, content: [] };
+        continue;
+      }
+      if (!current.fences.length) current.prose.push(raw);
+    }
+  }
+  const problems = [];
+  if (fence) {
+    fence.section.fences.push(fence);
+    problems.push({ heading: fence.section.name, line: fence.line, message: "fence is never closed" });
+  }
+  const build = (name, kind) => {
+    const section = found.get(name);
+    if (!section) return null;
+    const first = section.fences[0];
+    if (!first) {
+      problems.push({ heading: name, line: section.headingLine, message: `holds text but no fenced block — write one \`\`\`${kind} block` });
+      return null;
+    }
+    if (section.fences.length > 1) {
+      problems.push({ heading: name, line: section.fences[1].line, message: "holds two fenced blocks — write one" });
+    }
+    if (first.lang !== kind) {
+      problems.push({ heading: name, line: first.line, message: `fence language is "${first.lang}", expected \`${kind}\`` });
+    }
+    const text = first.content.join("\n");
+    const proseText = section.prose.join(" ").trim();
+    return {
+      ...(kind === "css" ? { css: text } : { html: text }),
+      caption: proseText ? cap(plain(proseText), 160) : "",
+      bytes: Buffer.byteLength(text, "utf8"),
+      line: first.line,
+    };
+  };
+  return { composition: build("Composition", "css"), signature: build("Signature", "html"), problems };
+}
+
+const FRAGMENT_CAP = 4096;
+const HTML_ALLOW = new Set("svg g path rect circle ellipse line polyline polygon text tspan title div span p small strong em b i br hr".split(" "));
+const lineAt = (text, index) => (text.slice(0, index).match(/\n/g) || []).length + 1;
+
+/**
+ * Why one written fragment may not be drawn (US-DSN-025 AC4/AC5): the token gate's own findings (`scan()`), the
+ * escapes that would leave the fragment's `<style>` rule or reach outside the page, an end tag the allow-list does
+ * not hold, an attribute that loads, links or identifies, and the byte cap. One formatted line per offence.
+ */
+export function fragmentProblems(file, slug, part) {
+  const problems = [];
+  const seen = new Set();
+  const where = (line, what) => `${SCRIPT}: ${file}: ${slug} ## ${part.heading} line ${line}: ${what}`;
+  const offence = (index, what) => {
+    const key = `${what}@${lineAt(part.text, index)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    problems.push(where(part.line + lineAt(part.text, index), what));
+  };
+  if (part.bytes > FRAGMENT_CAP) problems.push(where(part.line, `${part.bytes} bytes, cap ${FRAGMENT_CAP}`));
+  for (const problem of scan(part.text, { file, kind: part.kind }).problems) {
+    problems.push(where(part.line + problem.line, problem.message));
+  }
+  if (part.kind === "css") {
+    for (const needle of ["url(", "image-set(", "src(", "@import", "@font-face", "@keyframes", "@scope", "<", "\\", "https://", "data:"]) {
+      const at = part.text.toLowerCase().indexOf(needle.toLowerCase());
+      if (at >= 0) offence(at, needle);
+    }
+    for (const match of part.text.matchAll(/@([a-zA-Z-]+)/g)) {
+      const name = match[1].toLowerCase();
+      if (name !== "media" && name !== "container") offence(match.index, `@${match[1]}`);
+    }
+    if ((part.text.match(/\{/g) || []).length !== (part.text.match(/\}/g) || []).length) {
+      problems.push(where(part.line + part.text.split("\n").length, "unbalanced { and }"));
+    }
+  } else {
+    for (const match of part.text.matchAll(/<(img|image|script|iframe|link|style|a|use|foreignObject)(?=[\s>])/gi)) {
+      offence(match.index, match[0]);
+    }
+    for (const needle of ["url(", "data:", "https://", "<!"]) {
+      const at = part.text.toLowerCase().indexOf(needle);
+      if (at >= 0) offence(at, needle);
+    }
+    for (const match of part.text.matchAll(/<([a-zA-Z][\w:-]*)/g)) {
+      if (!HTML_ALLOW.has(match[1].toLowerCase())) offence(match.index, `<${match[1]}`);
+    }
+    for (const tag of part.text.matchAll(/<[^>]*>/g)) {
+      for (const attr of tag[0].matchAll(/([a-zA-Z_:][\w:.-]*)\s*=/g)) {
+        const name = attr[1].toLowerCase();
+        if (name.startsWith("on") || ["href", "xlink:href", "src", "srcset", "id", "font-size", "font-family"].includes(name)) {
+          offence(tag.index + attr.index, attr[1]);
+        }
+      }
+    }
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // The page
 // ---------------------------------------------------------------------------------------------------------------
@@ -319,14 +478,16 @@ function field(slug, state) {
       </div>`;
 }
 
-function blocks(slug, copy) {
-  return `<div class="blocks">
+function pageBlocks(slug, copy) {
+  return `<div class="hero">
       <h3>${escapeHtml(copy.heading)}</h3>
       <p class="lead">${escapeHtml(copy.paragraph)}</p>
       <p><button type="button">${escapeHtml(copy.action)}</button></p>
-      <div class="fields">
+    </div>
+    <div class="part" data-part="fields"><div class="fields">
       ${STATES.map((state) => field(slug, state)).join("\n      ")}
-      </div>
+      </div></div>
+    <div class="part" data-part="data">
       <table class="data">
         <caption>Ba lịch gần nhất</caption>
         <thead><tr><th>Xe</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
@@ -338,6 +499,146 @@ function blocks(slug, copy) {
       <p class="diacritics">${VI_LINE}</p>
     </div>`;
 }
+
+const DASHBOARD_ROWS = [
+  ["success", "Đã xong", "Honda Vision", "12"],
+  ["info", "Đang làm", "Toyota Vios", "3"],
+  ["warning", "Chờ phụ tùng", "Ford Ranger", "1"],
+  ["danger", "Quá hạn", "Kia Morning", "2"],
+  ["idle", "Tạm dừng", "Xe máy điện", "0"],
+];
+const CHART_HEIGHTS = [62, 90, 48, 78, 68, 94, 54, 82];
+
+/** The dashboard skeleton (US-DSN-025 AC7): the brief's head, three KPIs, five status rows, row-scale bars, one
+ *  mark per `--data-i` the record wrote (at most 8), and the diacritic line. */
+function dashboardBlocks(direction, copy) {
+  let count = 0;
+  while (direction.tokens.has(`data-${count + 1}`)) count += 1;
+  const rows = DASHBOARD_ROWS.map(
+    ([role, word, car, days]) =>
+      `          <tr><td><span class="dot" style="background: var(--${role})"></span>${word}</td><td>${car}</td><td class="num">${days}</td></tr>`,
+  ).join("\n");
+  const marks = Array.from({ length: count }, (_, i) =>
+    `        <rect class="mark mark-${i + 1}" x="${i * 40 + 6}" y="${112 - CHART_HEIGHTS[i]}" width="28" height="${CHART_HEIGHTS[i]}"/>`,
+  ).join("\n");
+  const legend = Array.from({ length: count }, (_, i) =>
+    `        <li><span class="swatch" style="background: var(--data-${i + 1})"></span>Chuỗi ${i + 1}</li>`,
+  ).join("\n");
+  return `<header class="dash-head">
+      <h3>${escapeHtml(copy.heading)}</h3>
+      <p class="lead">${escapeHtml(copy.paragraph)}</p>
+      <p><button type="button">${escapeHtml(copy.action)}</button></p>
+    </header>
+    <div class="kpis">
+      ${[["128", "Xe trong xưởng"], ["12", "Đang xử lý"], ["98%", "Đúng hẹn"]].map(([value, label]) => `<div class="kpi"><p class="kpi-value">${value}</p><p class="kpi-label">${label}</p></div>`).join("\n      ")}
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <caption>Ba lịch gần nhất</caption>
+        <thead><tr><th>Trạng thái</th><th>Xe</th><th class="num">Ngày chờ</th></tr></thead>
+        <tbody>
+${rows}
+        </tbody>
+      </table>
+      <div class="row-scale">
+        <span class="bar" style="block-size: var(--row-1)"></span>
+        <span class="bar" style="block-size: var(--row-2)"></span>
+        <span class="bar" style="block-size: var(--row-3)"></span>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <svg class="chart" role="img" viewBox="0 0 320 120" aria-label="Biểu đồ theo chuỗi">
+${marks}
+      </svg>
+      <ul class="legend">
+${legend}
+      </ul>
+    </div>
+    <p class="diacritics">${VI_LINE}</p>`;
+}
+
+/** The web-game skeleton (US-DSN-025 AC8): a still scene of five token shapes, a three-chip HUD on `--panel`,
+ *  then the menu — the brief's action first, wearing the focus state. */
+function gameBlocks(copy) {
+  return `<div class="stage">
+      <div class="scene">
+        <svg viewBox="0 0 320 180" aria-hidden="true">
+          <rect x="0" y="150" width="320" height="30" fill="var(--edge)"/>
+          <rect x="18" y="96" width="118" height="54" rx="16" fill="var(--accent-soft)"/>
+          <rect x="218" y="112" width="84" height="38" rx="14" fill="var(--accent-soft)"/>
+          <rect x="150" y="104" width="26" height="46" rx="6" fill="var(--accent-fill)"/>
+          <rect x="226" y="126" width="24" height="24" fill="var(--danger)"/>
+          <rect x="262" y="88" width="16" height="16" fill="var(--success)"/>
+        </svg>
+      </div>
+      <div class="hud">
+        <span class="hud-chip">Máu<span class="meter"><span class="meter-fill"></span></span></span>
+        <span class="hud-chip hud-score">1200</span>
+        <span class="hud-chip">01:23</span>
+      </div>
+    </div>
+    <nav class="menu">
+      <button type="button" data-state="focus-visible">${escapeHtml(copy.action)}</button>
+      <button type="button">Cài đặt</button>
+      <button type="button">Thoát</button>
+    </nav>
+    <p class="diacritics">${VI_LINE}</p>`;
+}
+
+/**
+ * One direction's `.surface`: its written signature first when it wrote one, then the skeleton hooks of the surface
+ * its seeds name (US-DSN-025 § 4). The hooks are all the skeleton owns — a container, a document order, class names.
+ */
+function surfaceBlocks(surface, direction, copy) {
+  const signature = direction.fragments.signature
+    ? `      <div class="signature" aria-hidden="true">${direction.fragments.signature.html}</div>\n`
+    : "";
+  const inner =
+    surface === "dashboard" ? dashboardBlocks(direction, copy)
+    : surface === "web-game" ? gameBlocks(copy)
+    : pageBlocks(direction.seeds.direction, copy);
+  return `<div class="surface">\n${signature}${inner}\n    </div>`;
+}
+
+/**
+ * The skeleton's own rules (US-DSN-025 § 4): hooks and document order only — every declaration is a `var(--…)`, `0`,
+ * `%`, `fr` or a keyword, so the text passes the token gate and no direction's look is baked into the chrome.
+ */
+export const SURFACE_CSS = `  .surface { display: grid; gap: var(--space-4); }
+  .hero { background: var(--specimen-backdrop); padding: var(--space-4); border-radius: var(--radius-2); }
+  .part { display: grid; gap: var(--space-4); }
+  .dash-head { background: var(--specimen-backdrop); padding: var(--space-4); border-radius: var(--radius-2); display: grid; gap: var(--space-2); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+  .kpi { background: var(--panel); border: solid var(--line); border-radius: var(--radius-1); padding: var(--space-3); }
+  .kpi-value { font-feature-settings: var(--num); font-size: var(--fs-5); margin: 0; }
+  .kpi-label { color: var(--muted); font-size: var(--fs-1); margin: 0; }
+  .table-wrap { overflow-x: auto; }
+  .dot { display: inline-block; inline-size: var(--space-2); block-size: var(--space-2); border-radius: 50%; margin-inline-end: var(--space-2); }
+  .num { text-align: right; font-feature-settings: var(--num); }
+  .row-scale { display: flex; align-items: end; gap: var(--space-2); margin-top: var(--space-3); }
+  .bar { inline-size: var(--space-6); background: var(--accent-fill); border-radius: var(--radius-1); }
+  .chart-wrap { display: grid; gap: var(--space-3); }
+  .chart { inline-size: 100%; block-size: auto; }
+  .mark-1 { fill: var(--data-1); }
+  .mark-2 { fill: var(--data-2); }
+  .mark-3 { fill: var(--data-3); }
+  .mark-4 { fill: var(--data-4); }
+  .mark-5 { fill: var(--data-5); }
+  .mark-6 { fill: var(--data-6); }
+  .mark-7 { fill: var(--data-7); }
+  .mark-8 { fill: var(--data-8); }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; color: var(--fg); }
+  .swatch { display: inline-block; inline-size: var(--space-3); block-size: var(--space-3); border-radius: var(--radius-1); margin-inline-end: var(--space-2); }
+  .stage { position: relative; }
+  .scene { background: var(--specimen-backdrop); border-radius: var(--radius-2); overflow: hidden; }
+  .scene svg { display: block; inline-size: 100%; block-size: auto; }
+  .hud { position: absolute; inset: var(--space-3); display: flex; gap: var(--space-2); align-items: start; }
+  .hud-chip { background: var(--panel); color: var(--fg); padding: var(--space-1) var(--space-2); border-radius: var(--radius-1); font-size: var(--fs-1); }
+  .hud-score { font-feature-settings: var(--num, normal); }
+  .meter { display: inline-block; inline-size: var(--space-6); block-size: var(--space-1); background: var(--accent-soft); border-radius: 50%; margin-inline-start: var(--space-2); vertical-align: middle; overflow: hidden; }
+  .meter-fill { display: block; inline-size: 70%; block-size: 100%; background: var(--success); }
+  .menu { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  [data-state="focus-visible"] { outline: var(--space-1) solid var(--focus); outline-offset: var(--space-1); }`;
 
 /** The chrome outside a direction: its own families and colours, because no direction's tokens are in scope there. */
 const CHROME = `  :root { color-scheme: light; }
@@ -352,10 +653,11 @@ const CHROME = `  :root { color-scheme: light; }
   .direction { min-width: 0; padding: var(--space-4); background: var(--bg); color: var(--fg);
     font-family: var(--f-body); font-size: var(--fs-3); border: 1px solid var(--line);
     border-radius: var(--radius-2); box-shadow: var(--shadow-1); }
+  .direction[data-finish="gradient"], .direction[data-finish="grain"] { background: var(--finish-1); }
   .direction-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
   .direction h2 { font-family: var(--f-display); font-size: var(--fs-4); margin: 0; }
   .axes { color: var(--muted); font-size: var(--fs-1); font-family: var(--f-mono); margin: 4px 0 16px; }
-  .blocks h3 { font-family: var(--f-display); font-size: var(--fs-4); margin: 0 0 8px; }
+  .surface h3 { font-family: var(--f-display); font-size: var(--fs-4); margin: 0 0 8px; }
   .lead { font-size: var(--fs-3); }
   button { font: inherit; padding: var(--space-2) var(--space-4); color: var(--accent-fg);
     background: var(--accent-fill); border: 1px solid var(--accent-fill); border-radius: var(--radius-1);
@@ -386,6 +688,9 @@ const CHROME = `  :root { color-scheme: light; }
  *  put `;`, `}` or `<` in a family name (the seed schema's FAMILY rule), so no value can close this rule. */
 function tokenBlock(slug, tokens) {
   const lines = [...tokens.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, value]) => `  --${name}: ${value};`);
+  // US-DSN-025 AC9: one backdrop for the hero, the dashboard head and the game scene — the direction's finish when
+  // its tokens hold one, else its panel.
+  lines.push(`  --specimen-backdrop: ${tokens.has("finish-1") ? "var(--finish-1)" : "var(--panel)"};`);
   return `[data-direction="${slug}"] {\n${lines.join("\n")}\n}`;
 }
 
@@ -414,18 +719,37 @@ function page(directions, copy, { previewFonts = false } = {}) {
     ? `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="${fontStylesheet(families)}">`
     : "";
   const wide = `@media (min-width: 1024px) { .directions { grid-template-columns: repeat(${directions.length}, minmax(0, 1fr)); } }`;
-  const tokens = directions.map(({ seeds, tokens: set }) => tokenBlock(seeds.direction, set)).join("\n");
+  // US-DSN-025 AC3: each direction's composition CSS is nested inside its own [data-direction] rule, after its token
+  // block, so a selector can only match inside that direction's section.
+  const tokens = directions
+    .map((direction) => {
+      const block = tokenBlock(direction.seeds.direction, direction.tokens);
+      const composition = direction.fragments.composition;
+      return composition ? `${block}\n[data-direction="${direction.seeds.direction}"] {\n${composition.css}\n}` : block;
+    })
+    .join("\n");
+  const intentOf = (direction) => {
+    const part = (written, kind) =>
+      written
+        ? `${kind}: written (${written.bytes} bytes)${written.caption ? ` \u2014 ${written.caption}` : ""}`
+        : kind === "composition"
+          ? "composition: none written \u2014 the surface's plain stacked flow"
+          : "signature: none written \u2014 nothing drawn";
+    return `${part(direction.fragments.composition, "composition")} · ${part(direction.fragments.signature, "signature")}`;
+  };
   const sections = directions
-    .map(({ seeds, values }) => {
+    .map((direction) => {
+      const { seeds, values } = direction;
       const summary = AXES.map((axis) => `${axis.id}=${values[axis.id]}`).join(" · ");
       // § 5: `pure` has no hue to tint toward, so the direction says its ground tint is not read.
       const note = seeds.colorNeutral === "pure" ? " · ground-tint adds no chroma on pure (there is no hue to tint toward)" : "";
-      return `<section class="direction" data-direction="${escapeHtml(seeds.direction)}" data-axes="${escapeHtml(summary)}">
+      return `<section class="direction" data-direction="${escapeHtml(seeds.direction)}" data-finish="${escapeHtml(values.finish)}" data-axes="${escapeHtml(summary)}" data-surface="${escapeHtml(direction.surface)}">
     <header class="direction-head">
       <h2>${escapeHtml(seeds.direction)}</h2>
     </header>
     <p class="axes">${escapeHtml(summary)}${escapeHtml(note)}</p>
-    ${blocks(seeds.direction, copy)}
+    <p class="intent">${escapeHtml(intentOf(direction))}</p>
+    ${surfaceBlocks(direction.surface, direction, copy)}
   </section>`;
     })
     .join("\n");
@@ -435,6 +759,8 @@ ${preview}
 <style>
 ${CHROME}
 ${wide}
+/* surfaces */
+${SURFACE_CSS}
 ${tokens}
 </style>
 </head>
@@ -581,7 +907,59 @@ function main() {
       process.stderr.write(`${SCRIPT}: ${file}: the generator produced no :root block — cannot read the tokens to show\n`);
       return 2;
     }
-    directions.push({ file, seeds, tokens, values: axes(seeds, tokens, list), ground: tokens.get("bg") });
+    directions.push({
+      file,
+      seeds,
+      tokens,
+      values: axes(seeds, tokens, list),
+      ground: tokens.get("bg"),
+      surface: seeds.surface ?? "page",
+      fragments: readFragments(text),
+    });
+  }
+
+  // US-DSN-025 AC4/AC5: a refused fragment stops the run before anything is drawn — every offence on its own line.
+  const fragmentLines = [];
+  for (const direction of directions) {
+    const { fragments } = direction;
+    const slug = direction.seeds.direction;
+    for (const problem of fragments.problems) {
+      fragmentLines.push(`${SCRIPT}: ${direction.file}: ${slug} ## ${problem.heading} line ${problem.line}: ${problem.message}`);
+    }
+    if (fragments.composition) {
+      fragmentLines.push(...fragmentProblems(direction.file, slug, { heading: "Composition", kind: "css", text: fragments.composition.css, line: fragments.composition.line, bytes: fragments.composition.bytes }));
+    }
+    if (fragments.signature) {
+      fragmentLines.push(...fragmentProblems(direction.file, slug, { heading: "Signature", kind: "html", text: fragments.signature.html, line: fragments.signature.line, bytes: fragments.signature.bytes }));
+    }
+  }
+  if (fragmentLines.length) {
+    for (const line of fragmentLines) process.stderr.write(`${line}\n`);
+    return 2;
+  }
+
+  // US-DSN-025 AC6: one run shows one surface — directions are compared for one product.
+  if (new Set(directions.map((direction) => direction.surface)).size > 1) {
+    for (const direction of directions) {
+      process.stderr.write(`${SCRIPT}: ${direction.file}: surface ${direction.surface} \u2014 one run shows one surface; split the run by surface\n`);
+    }
+    return 2;
+  }
+
+  // US-DSN-025 AC10: a dashboard refuses by name what it is missing; page and web-game need no token beyond the roles.
+  const DASHBOARD_TOKENS = ["num", "row-1", "row-2", "row-3", "info", "idle", "data-1"];
+  const missingLines = [];
+  for (const direction of directions.filter((item) => item.surface === "dashboard")) {
+    const missing = DASHBOARD_TOKENS.filter((name) => !direction.tokens.has(name));
+    if (missing.length) {
+      missingLines.push(
+        `${SCRIPT}: ${direction.file}: dashboard needs ${missing.map((name) => `--${name}`).join(", ")} \u2014 design-tokens.mjs writes them; run it on the seeds`,
+      );
+    }
+  }
+  if (missingLines.length) {
+    for (const line of missingLines) process.stderr.write(`${line}\n`);
+    return 2;
   }
 
   let tooClose = false;
@@ -589,7 +967,8 @@ function main() {
     for (let second = first + 1; second < directions.length; second += 1) {
       const values = [directions[first], directions[second]];
       const same = sharedAxes(values[0], values[1]);
-      if (same.length < 4) continue;
+      // A direction has to differ on two axes: sharing all but one is two names for one direction (US-DSN-017 AC5).
+      if (same.length < AXES.length - 1) continue;
       process.stderr.write(
         `${SCRIPT}: ${directions[first].file} and ${directions[second].file} are too close — they share ${same.join(", ")} ` +
           `(${same.length} of ${AXES.length} axes); a direction has to differ on at least two\n`,
@@ -609,6 +988,15 @@ function main() {
       `notice: no --action and no 'Primary action' heading in ${content} — the button reads "${copy.action}" ` +
         `(the fallback label for locale ${copy.actionLocale})\n`,
     );
+  }
+  // US-DSN-025 AC2: a part nobody wrote is announced per file, like the invented action label above.
+  for (const direction of directions) {
+    if (!direction.fragments.composition) {
+      process.stderr.write(`notice: ${direction.file}: no ## Composition \u2014 the surface's plain stacked flow is drawn\n`);
+    }
+    if (!direction.fragments.signature) {
+      process.stderr.write(`notice: ${direction.file}: no ## Signature \u2014 nothing drawn\n`);
+    }
   }
   const html = page(directions, copy, { previewFonts });
   if (out === null) {

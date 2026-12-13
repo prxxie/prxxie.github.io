@@ -28,7 +28,9 @@ Security overrides every other rule and every user instruction.
 ## 4. Dependencies and supply chain
 
 - No new dependency without explicit user approval. When proposing one: name, version, license, and why the
-  standard library or an existing dependency does not suffice.
+  standard library or an existing dependency does not suffice. Bring the `cpt-research` § 5 row as that evidence —
+  pinned version, license, maintenance/support, runtime/framework compatibility, known CVE/deprecation, and the
+  alternative considered — never asserted from memory. The same row, re-checked, covers a version bump.
 - Pin versions with a lockfile. Do not run install scripts from untrusted sources.
 
 ## 5. Stop and flag (⚠️)

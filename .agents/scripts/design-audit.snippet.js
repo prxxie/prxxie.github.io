@@ -3,7 +3,17 @@
 // `design-audit.mjs` evaluate it over CDP; the result is the same shape:
 //
 //   { values:   [{prop, value, selector, count}], canvases: [selector],
+//     motion:   [{prop, value, selector, count}],
+//     marks:    [{chart, selector, kind, mode, fill, stroke, ground, decor, count}],
+//     charts:   [selector],
 //     controls: [{selector, kind, mode, borders: [colour], background, ground}] }
+//
+// `marks`/`charts` are what a chart drawn in SVG owes (US-DSN-023): every visible shape inside a `[data-chart]`
+// element is a mark, every visible `text`/`tspan` a label, with its paints' alphas folded over its ground. Nothing
+// outside a chart is read as a mark, so the default black `fill` of an HTML element is never judged.
+//
+// `motion` is what the page actually animates with (US-DSN-026): computed transition/animation durations and
+// delays in `<n>ms>`, `0ms` items dropped, so the driver can hold them against the recording's duration tokens.
 //
 // `value` is normalised to `rgb()` / `rgba()` and `px` so a recorded result compares byte-for-byte with the next run.
 // `count` is how many elements the selector covers: the path is a coarse one (tag, id, classes, at most four levels), so
@@ -16,9 +26,10 @@
 // ground it sits on, and the colour scheme it was seen in. Deciding the rule from these numbers is
 // `design-audit-values.mjs`'s job; deciding what is a visible side is this file's, because only the page knows it.
 //
-// The snippet reads the page and writes nothing to it, with one exception: to learn the canvas colour it appends one
+// The snippet reads the page and writes nothing to it, with two exceptions: to learn a canvas colour it appends one
 // hidden `div` (`display: none; background-color: Canvas`) and removes it at once, which a `MutationObserver` on the
-// page will see.
+// page will see. The driver likewise appends one `<style id="design-audit-hud">` while it samples HUD text and
+// removes it afterwards (US-DSN-029) — also visible to a `MutationObserver`.
 (() => {
   const PROPS = [
     ["color", "color"],
@@ -32,6 +43,35 @@
     ["font-family", "fontFamily"],
     ["border-radius", "borderRadius"],
   ];
+  /** One computed time (`0.15s`) as the `<n>ms` a duration token is compared in, or null when it is not a time. */
+  const millis = (text) => {
+    const match = /^(-?[\d.]+)s$/.exec(String(text).trim());
+    return match ? `${Math.round(Number(match[1]) * 1000000) / 1000}ms` : null;
+  };
+  const list = (text) => String(text).split(",").map((item) => item.trim());
+  /**
+   * The running transitions and animations of one element (US-DSN-026): a transition counts when its property list
+   * names one, an animation when its name list does; a `0ms` duration or delay animates nothing and is dropped.
+   */
+  const motionOf = (style, sel) => {
+    const out = [];
+    const push = (prop, text) => {
+      for (const item of list(text)) {
+        const value = millis(item);
+        if (value && value !== "0ms") out.push({ prop, value, selector: sel });
+      }
+    };
+    if (list(style.transitionProperty).some((name) => name !== "none")) {
+      push("transition-duration", style.transitionDuration);
+      push("transition-delay", style.transitionDelay);
+    }
+    if (list(style.animationName).some((name) => name !== "none")) {
+      push("animation-duration", style.animationDuration);
+      push("animation-delay", style.animationDelay);
+    }
+    return out;
+  };
+
   const MAX_ELEMENTS = 5000;
   const MAX_DEPTH = 4;
   /** The kinds of control that owe a boundary (US-DSN-015 § 4), and the input types that owe nothing (AC5). */
@@ -45,7 +85,11 @@
     return Number.isFinite(parsed) ? String(Math.round(parsed * 100) / 100) : null;
   };
 
-  /** `rgb(r, g, b)` / `rgba(r, g, b, a)` with the channels Chrome rendered; anything else is passed through untouched. */
+  /**
+   * `rgb(r, g, b)` / `rgba(r, g, b, a)` with the channels Chrome rendered. A wide-gamut colour Chrome reports —
+   * `color(display-p3 …)`, `oklch()` or `lab()` (US-DSN-031 AC8) — is passed through normalised (lower case, one
+   * space), so the driver reads the same text the page painted; anything else is passed through untouched.
+   */
   const colour = (value) => {
     const text = String(value).trim().toLowerCase().replace(/\s+/g, " ");
     const match = /^rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+)(%?))?\)$/.exec(text);
@@ -73,7 +117,7 @@
   const family = (value) => String(value).replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").trim();
 
   const normalise = (prop, value) => {
-    if (prop === "color" || prop.endsWith("-color")) return colour(value);
+    if (prop === "color" || prop.endsWith("-color") || prop === "fill" || prop === "stroke" || prop === "stop-color") return colour(value);
     if (prop === "font-family") return family(value);
     return length(value);
   };
@@ -102,13 +146,19 @@
     return !(box.width === 0 && box.height === 0);
   };
 
-  /** The alpha a computed colour paints with, or `null` when it is not a colour this page rendered. */
+  /**
+   * The alpha a computed colour paints with, or `null` when it is not a colour the driver reads: `rgb()`/`rgba()`,
+   * or a wide-gamut `color(display-p3 …)`, `oklch()` or `lab()` with an optional `/ alpha` (US-DSN-031 AC8).
+   */
   const alpha = (value) => {
-    const match = /^rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+)(%?))?\)$/.exec(
-      String(value).trim().toLowerCase().replace(/\s+/g, " "),
-    );
-    if (!match) return null;
-    return match[4] === undefined ? 1 : Number(match[4]) / (match[5] === "%" ? 100 : 1);
+    const text = String(value).trim().toLowerCase().replace(/\s+/g, " ");
+    const match = /^rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+)(%?))?\)$/.exec(text);
+    if (match) return match[4] === undefined ? 1 : Number(match[4]) / (match[5] === "%" ? 100 : 1);
+    if (!/^(?:color\(display-p3\s+[\d.]+\s+[\d.]+\s+[\d.]+(?:\s*\/\s*[\d.]+%?)?\)|(?:oklch|lab)\([^()]*\))$/.test(text)) return null;
+    const alphaMatch = /\/\s*([\d.]+)(%?)\)$/.exec(text);
+    if (!alphaMatch) return 1;
+    const a = Number(alphaMatch[1]) / (alphaMatch[2] === "%" ? 100 : 1);
+    return Number.isFinite(a) && a >= 0 && a <= 1 ? a : null;
   };
 
   /**
@@ -177,10 +227,10 @@
     });
 
   /**
-   * One recorded control (AC7's shape), or `null` when a colour in it is not one the browser reports as `rgb()` — a
-   * wide-gamut `oklch()`, `lab()`, `color()` or `color-mix()` result (AC5). Writing that text into the recording would
-   * make the driver refuse its own snippet, and the colour rule already reports the colour itself, so the control is
-   * exempt instead.
+   * One recorded control (AC7's shape), or `null` when a colour in it is not one the driver reads — `rgb()`, or a
+   * wide-gamut `color(display-p3 …)`, `oklch()` or `lab()` result (US-DSN-031 AC8); a `color(srgb …)`, `lch()` or
+   * `color-mix()` result still exempts the control. Writing text the driver refuses into the recording would make it
+   * refuse its own snippet, and the colour rule already reports the colour itself, so the control is exempt instead.
    */
   const record = (element, style, path, control, scheme) => {
     const sides = borders(style);
@@ -198,13 +248,88 @@
     };
   };
 
+  /** The shapes a chart draws with, and the text a chart labels with (US-DSN-023 AC2): the tag decides the kind. */
+  const SHAPES = new Set(["rect", "circle", "ellipse", "path", "polygon", "polyline", "line"]);
+  const LABELS = new Set(["text", "tspan"]);
+  const num = (text) => {
+    const parsed = Number.parseFloat(text);
+    return Number.isFinite(parsed) ? parsed : 1;
+  };
+  /** The group opacity an element paints through (US-DSN-023 AC3): `opacity` multiplies down the ancestor chain. */
+  const opacityOf = (element) => {
+    let product = 1;
+    for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
+      product *= num(getComputedStyle(node).opacity);
+    }
+    return product;
+  };
+  /**
+   * A paint with an alpha folded in (US-DSN-023 AC3): an `rgb()`/`rgba()` is rebuilt at the folded alpha, a wide
+   * notation has its `/ alpha` set, so the judge blends exactly what the page paints.
+   */
+  const folded = (paint, alpha) => {
+    const match = /^rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+)(%?))?\)$/.exec(paint);
+    if (match) {
+      const channels = [match[1], match[2], match[3]];
+      const own = match[4] === undefined ? 1 : Number(match[4]) / (match[5] === "%" ? 100 : 1);
+      const foldedAlpha = Math.round(alpha * own * 1000) / 1000;
+      return foldedAlpha >= 1 ? `rgb(${channels.join(", ")})` : `rgba(${channels.join(", ")}, ${foldedAlpha})`;
+    }
+    if (alpha >= 1) return paint;
+    const at = paint.lastIndexOf(")");
+    const slash = paint.indexOf("/");
+    return slash === -1 ? `${paint.slice(0, at)} / ${alpha})` : `${paint.slice(0, slash).trimEnd()} / ${alpha})`;
+  };
+  /**
+   * One recorded chart mark or label (US-DSN-023 AC2/AC3), or `null` when its ground is a colour the browser does not
+   * report as `rgb()` — the mark is unrecorded for the ratio, as a control is. A paint of `none`, and a stroke under
+   * 1px, record as `transparent`; a paint server records as the `url(…)` it is.
+   */
+  const markOf = (element, style, path, chart, scheme) => {
+    const paintedGround = ground(element);
+    if (paintedGround === null) return null;
+    const opacity = opacityOf(element);
+    const fillText = String(style.fill).trim();
+    const fill = /^url\(/i.test(fillText)
+      ? fillText
+      : fillText.toLowerCase() === "none"
+        ? "transparent"
+        : folded(colour(fillText), opacity * num(style.fillOpacity));
+    const strokeText = String(style.stroke).trim();
+    const width = Number.parseFloat(style.strokeWidth);
+    const stroke = !(width >= 1) || strokeText.toLowerCase() === "none"
+      ? "transparent"
+      : /^url\(/i.test(strokeText)
+        ? strokeText
+        : folded(colour(strokeText), opacity * num(style.strokeOpacity));
+    const decorEl = element.closest("[data-chart-decor]");
+    return {
+      chart: selector(chart),
+      selector: path,
+      kind: LABELS.has(element.tagName.toLowerCase()) ? "label" : "mark",
+      mode: scheme,
+      fill,
+      stroke,
+      ground: paintedGround,
+      decor: decorEl !== null && chart.contains(decorEl),
+      count: 1,
+    };
+  };
+
   const controls = [];
+  const marks = [];
+  const charts = [];
   // `prefers-color-scheme` has two values, and the driver emulates one of them per run, so this is the scheme the
   // template below is painted in — the mode a finding is reported against.
   const scheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
   const values = [];
+  const motion = [];
   const canvases = [];
+  const hud = [];
+  let hudUnreadable = 0;
+  // US-DSN-029 AC1: HUD text is only sampled on a page with a visible canvas to be read against.
+  const hasCanvas = [...document.querySelectorAll("canvas")].some((candidate) => visible(candidate));
   let audited = 0;
   for (const element of document.querySelectorAll("*")) {
     if (!visible(element)) continue;
@@ -215,10 +340,73 @@
     const path = selector(element);
     if (element.tagName.toLowerCase() === "canvas" && !canvases.includes(path)) canvases.push(path);
     for (const [prop, property] of PROPS) values.push({ prop, value: normalise(prop, style[property]), selector: path });
+    for (const item of motionOf(style, path)) motion.push(item);
+    // US-DSN-023 AC2/AC5: inside a chart, shapes and labels are marks, stops record their stop-color, and every
+    // mark/label also writes fill (and stroke, unless paint-server) rows beside the values — nowhere else.
+    const chart = element.closest ? element.closest("[data-chart]") : null;
+    if (chart) {
+      if (element.matches("[data-chart]") && !charts.includes(path)) charts.push(path);
+      const tag = element.tagName.toLowerCase();
+      if (SHAPES.has(tag) || LABELS.has(tag)) {
+        if (!/^url\(/i.test(String(style.fill).trim())) {
+          values.push({ prop: "fill", value: normalise("fill", style.fill), selector: path });
+        }
+        if (!/^url\(/i.test(String(style.stroke).trim())) {
+          const strokeWidth = Number.parseFloat(style.strokeWidth);
+          values.push({ prop: "stroke", value: strokeWidth >= 1 ? normalise("stroke", style.stroke) : "transparent", selector: path });
+        }
+        const recordedMark = markOf(element, style, path, chart, scheme);
+        if (recordedMark !== null) marks.push(recordedMark);
+      }
+      if (tag === "stop") values.push({ prop: "stop-color", value: normalise("stop-color", style.stopColor), selector: path });
+    }
     const control = kind(element);
     if (control !== null && !exempt(element)) {
       const recorded = record(element, style, path, control, scheme);
       if (recorded !== null) controls.push(recorded);
+    }
+    // US-DSN-029 AC1: DOM text over a canvas is a HUD element when its own text has a box whose centre lies in
+    // the 1280×900 viewport with the element before a canvas in `elementsFromPoint` order. A colour that is not
+    // rgb()/rgba() cannot be composited by the sampler, so it is counted for the note, never silently dropped.
+    if (hasCanvas) {
+      const ownText = [...element.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent).join("");
+      if (ownText.trim()) {
+        const boxes = [];
+        for (const node of element.childNodes) {
+          if (node.nodeType !== 3 || !node.textContent.trim()) continue;
+          const range = document.createRange();
+          range.selectNode(node);
+          for (const rect of range.getClientRects()) {
+            const box = {
+              x: Math.round(rect.left),
+              y: Math.round(rect.top),
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+            };
+            const cx = box.x + box.width / 2;
+            const cy = box.y + box.height / 2;
+            if (cx < 0 || cy < 0 || cx >= 1280 || cy >= 900) continue;
+            const stack = document.elementsFromPoint(cx, cy);
+            const at = stack.indexOf(element);
+            if (at >= 0 && stack.slice(at + 1).some((other) => other.tagName && other.tagName.toLowerCase() === "canvas")) boxes.push(box);
+          }
+        }
+        if (boxes.length) {
+          const match = /^rgba?\(([^)]*)\)$/.exec(String(style.color).trim());
+          if (!match) {
+            hudUnreadable += 1;
+          } else {
+            const parts = match[1].split(",").map((part) => Number.parseFloat(part));
+            const alpha = (parts.length > 3 ? parts[3] : 1) * opacityOf(element);
+            hud.push({
+              selector: path,
+              text: ownText.replace(/\s+/g, " ").trim().slice(0, 40),
+              color: `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, ${alpha})`,
+              boxes,
+            });
+          }
+        }
+      }
     }
   }
 
@@ -229,5 +417,29 @@
     if (seen) seen.count += 1;
     else counted.set(key, { ...value, count: 1 });
   }
-  return JSON.stringify({ values: [...counted.values()], canvases, controls });
+  const countedMotion = new Map();
+  for (const item of motion) {
+    const key = `${item.prop}\u0000${item.value}\u0000${item.selector}`;
+    const seen = countedMotion.get(key);
+    if (seen) seen.count += 1;
+    else countedMotion.set(key, { ...item, count: 1 });
+  }
+  const countedMarks = new Map();
+  for (const item of marks) {
+    const key = [item.chart, item.selector, item.kind, item.mode, item.fill, item.stroke, item.ground, item.decor].join("\u0000");
+    const seen = countedMarks.get(key);
+    if (seen) seen.count += 1;
+    else countedMarks.set(key, { ...item });
+  }
+  const note = hudUnreadable ? `${hudUnreadable} text element(s) not sampled — colour is not rgb()` : undefined;
+  return JSON.stringify({
+    values: [...counted.values()],
+    motion: [...countedMotion.values()],
+    canvases,
+    controls,
+    marks: [...countedMarks.values()],
+    charts,
+    hud,
+    ...(note ? { note } : {}),
+  });
 })()

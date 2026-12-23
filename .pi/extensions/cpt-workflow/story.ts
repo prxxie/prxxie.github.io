@@ -251,9 +251,9 @@ export function stagesOf(state: StoryState, verdict: string | null): { name: str
 	return STAGES.map((name, index) => ({ name, met: met[index], current: index === (current < 0 ? STAGES.length - 1 : current) }));
 }
 
-/** `DoR ✓ ── Red ● ── Green ○ ── Review ○ ── Done ○`: met, current, not reached yet. */
+/** `DoR done ── Red current ── Green pending ── Review pending ── Done pending`: met, current, not reached yet. */
 export function stageLine(stages: { name: string; met: boolean; current: boolean }[]): string {
-	return stages.map((stage) => `${stage.name} ${stage.met ? "✓" : stage.current ? "●" : "○"}`).join(" ── ");
+	return stages.map((stage) => `${stage.name} ${stage.met ? "done" : stage.current ? "current" : "pending"}`).join(" ── ");
 }
 
 /** The stage's name, as the footer and the working message show it. */

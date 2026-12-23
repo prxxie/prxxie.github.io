@@ -19,7 +19,7 @@ How any task in this repository moves from request to result.
 | "Sign off", acceptance, UAT, phase or milestone gate (full tier) | `cpt-signoff` |
 | "Where are we?", weekly / sprint report | `cpt-report` |
 | "Draw it", brainstorming or comparing architecture options, a picture for an architecture page or ADR | `cpt-visual` |
-| A product gains a rendered surface, a screen looks wrong for the product, or a change alters a colour, type scale, logo or screen | `cpt-design` |
+| A product gains a rendered surface, or a screen or its contract changes and the client must approve the picture before it is built | `cpt-mockup` |
 | The client or user changed a requirement | `cpt-change` |
 | A question nobody can answer yet, or a decision to record | `cpt-decide` |
 | A question about the code or docs | Answer it. Do not edit files |

@@ -23,7 +23,6 @@ when there is a client, a contract, acceptance testing, or status reporting to s
 |------|------|----------|------|
 | `docs/README.md` | ✅ | ✅ | ✅ |
 | `00-source/brief.md` | ✅ | ✅ | ✅ |
-| `02-reference/design-system.md` (a rendered surface) | ◐ | ✅ | ✅ |
 | `00-source/research.md` (run `cpt-research` first; see the trigger in `cpt-docs`) | ◐ when a third-party API is involved | ◐ when triggered | ◐ when triggered |
 | `01-overview/project-overview.md` | ✅ | ✅ | ✅ |
 | `01-overview/architecture.md` | ✅ | ✅ | ✅ |
@@ -36,7 +35,8 @@ when there is a client, a contract, acceptance testing, or status reporting to s
 | `01-overview/deployment.md` | — | ◐ (is deployed) | ✅ |
 | `02-reference/api/` | — | ◐ api-service, web-app with backend | ◐ |
 | `02-reference/data/` | — | ◐ has persistent data | ◐ |
-| `02-reference/screens/` | — | ◐ web-app, mobile-app, desktop-app | ◐ |
+| `02-reference/screens.md` (a rendered surface) | ◐ | ◐ web-app, mobile-app, desktop-app | ◐ |
+| `02-reference/mockups/` (screen mockups a client approves) | ◐ | ◐ | ◐ |
 | `02-reference/cli.md` | — | ◐ cli-tool | ◐ |
 | `02-reference/public-api.md` | — | ◐ library | ◐ |
 | `02-reference/pipelines.md` | — | ◐ data-ml, integration | ◐ |
@@ -56,6 +56,10 @@ when there is a client, a contract, acceptance testing, or status reporting to s
 
 In `lite`, the architecture file absorbs what would be in glossary, NFRs, and the reference layer — keep each to a
 short section.
+
+Project-type profiles in `.agents/skills/cpt-docs/references/profiles/<type>.md` say what each ◐ reference row means
+for that type (required, conditional, or omitted) and how its content is shaped. At standard/full `verify-docs.mjs`
+enforces every profile's `requires:` docs; at lite no reference doc is required.
 
 ## Process per tier
 

@@ -264,14 +264,12 @@ export default function cptWorkflow(pi: ExtensionAPI, host: HostEnvironment = de
 		for (const redraw of redraws) redraw();
 	}
 
-	// US-PIA-010 § 4: one command and one shortcut reach the browser board the same way. The handler answers without a UI.
+	// US-PIA-010 § 4, as reworked by US-PIA-011: `/cpt-board` alone reaches the browser board. There is no shortcut:
+	// the `ctrl+b` US-PIA-010 registered is pi's built-in `tui.editor.cursorLeft`, so pi logged an extension
+	// shortcut conflict at every start (CR-2026-12-13-pi-board-shortcut-removed). The handler answers without a UI.
 	pi.registerCommand("cpt-board", {
 		description: "Start the docs viewer and show the backlog board's URL",
 		handler: (_args: string, ctx: unknown) => openBoard(ctx as BoardCtx),
-	});
-	pi.registerShortcut("ctrl+b", {
-		description: "Start the docs viewer and show the board's URL",
-		handler: (ctx: unknown) => openBoard(ctx as BoardCtx),
 	});
 
 	// AC3: the server this extension started is stopped with the session; pi makes a new extension instance per session.
@@ -443,7 +441,7 @@ ${hint}`,
 				...event.content,
 				{
 					type: "text" as const,
-					text: `⚠️ CPT docs verifier (exit ${result.code}, ${scope}) reported problems after this edit. The doc
+					text: `CPT docs verifier (exit ${result.code}, ${scope}) reported problems after this edit. The doc
 set is the source of truth: fix these before reporting the task done, and re-read the file if the fix rewrote it.
 
 ${tail}`,

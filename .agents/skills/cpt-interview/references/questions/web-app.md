@@ -6,7 +6,7 @@ Answers go to brief § 14 "Type-specific" under a `### web-app` heading, unless 
 
 | # | Question | Notes / default |
 |---|----------|-----------------|
-| W1 | **[lite]** List the main screens or pages and what the user does on each. | Becomes `02-reference/screens/`; one line each is enough |
+| W1 | **[lite]** List the main screens or pages and what the user does on each. | Becomes `02-reference/screens.md`; one line each is enough |
 | W2 | Are there designs (Figma, mockups, HTML prototypes)? Put them in `docs/00-source/`. | Missing designs → propose a component library |
 | W3 | Which devices and browsers must be supported? Mobile-responsive? | Default: last 2 versions of evergreen browsers, responsive |
 | W4 | Design system or component library preference? Brand guidelines? | Default: one well-known library for the chosen framework |

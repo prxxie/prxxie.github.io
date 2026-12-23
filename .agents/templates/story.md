@@ -26,6 +26,7 @@ refs: []
 | Topic | Reference |
 |-------|-----------|
 | <e.g. API> | [<label>](../../02-reference/<path>.md#<anchor>) |
+| Screen mockup (when the story touches a screen) | `SCR-<nn>` — [<file>](../../02-reference/mockups/<file>.html), approved in [mockups index](../../02-reference/mockups/index.md) |
 
 ## 3. Acceptance criteria
 

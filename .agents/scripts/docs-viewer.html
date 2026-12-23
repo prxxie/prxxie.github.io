@@ -69,6 +69,7 @@ img { max-width: 100% }
 .results mark { background: var(--s-prog-bg); color: inherit }
 .top .meta { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted) }
 .menu-btn { display: none; background: none; border: 1px solid var(--edge); border-radius: 6px; color: var(--fg); padding: 4px 8px; font: inherit; cursor: pointer }
+.menu-btn .menu-bar { display: block; width: 18px; height: 2px; margin: 3px auto; background: currentColor }
 
 .shell { display: grid; grid-template-columns: 270px minmax(0, 1fr) 220px; min-height: calc(100vh - var(--top-h)) }
 nav.tree { border-right: 1px solid var(--line); background: var(--panel); padding: 18px 10px 40px 14px; font-size: 14px;
@@ -183,7 +184,7 @@ a.tag:hover { border-color: var(--accent); text-decoration: none }
 </head>
 <body>
 <header class="top">
-  <button class="menu-btn" id="menuBtn" aria-label="Show document list">☰</button>
+  <button class="menu-btn" id="menuBtn" aria-label="Show document list"><span class="menu-bar" aria-hidden="true"></span><span class="menu-bar" aria-hidden="true"></span><span class="menu-bar" aria-hidden="true"></span></button>
   <a class="brand" href="#"><b id="projectName">Docs</b><span>docs</span></a>
   <div class="search">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -472,15 +473,15 @@ function boardProgress(doc) {
 }
 
 /**
- * The card's progress as the pieces it is drawn from: one summary — `AC <met>/<total> · Red ✓|○` — and one string per
+ * The card's progress as the pieces it is drawn from: one summary — `AC <met>/<total> · Red passed|missing` — and one string per
  * stage. Each piece is unbreakable and carries no separator of its own, so a narrow card wraps between two pieces and
  * never leaves a `·` or a `—` hanging at the end of a line.
  */
 function boardProgressParts(doc) {
   const progress = boardProgress(doc);
   return {
-    summary: `AC ${progress.acMet}/${progress.acTotal} · Red ${progress.red ? "✓" : "○"}`,
-    stages: progress.stages.map(s => `${s.name} ${s.met ? "✓" : s.current ? "●" : "○"}`),
+    summary: `AC ${progress.acMet}/${progress.acTotal} · Red ${progress.red ? "passed" : "missing"}`,
+    stages: progress.stages.map(s => `${s.name} ${s.met ? "done" : s.current ? "current" : "pending"}`),
   };
 }
 

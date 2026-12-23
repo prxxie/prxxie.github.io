@@ -26,9 +26,9 @@ export interface NextView {
 const label = (row: { id: string; priority: string; size: string; title: string }) =>
 	`${row.id}  ${row.priority} ${row.size}  ${row.title}`;
 
-/** `◆ next  <n> ready · <n> in progress`, one line per story, and its ending on the right (AC1). */
+/** `next  <n> ready · <n> in progress`, one line per story, and its ending on the right (AC1). */
 export function nextLines(view: NextView, width: number): string[] {
-	const lines = [cutToWidth(`◆ next  ${view.ready} ready · ${view.progress} in progress`, width)];
+	const lines = [cutToWidth(`next  ${view.ready} ready · ${view.progress} in progress`, width)];
 	if (view.note !== undefined) lines.push(cutToWidth(`  ${view.note}`, width));
 	else if (view.entries.length === 0) lines.push(cutToWidth("  nothing ready", width));
 	for (const entry of view.entries) lines.push(fitSides(`  ${label(entry.row)}`, entry.ending, width));
@@ -36,14 +36,14 @@ export function nextLines(view: NextView, width: number): string[] {
 }
 
 /**
- * `◆ <ID>  <title>  P<n> <size>`, the five stages, then the AC figure and the `Red:` line (AC2). A story the branch
+ * `<ID>  <title>  P<n> <size>`, the five stages, then the AC figure and the `Red:` line (AC2). A story the branch
  * names but `docs-query.mjs get` does not resolve reads `<ID>: no such story` (AC6).
  */
 export function storyLines(state: StoryState | null, id: string, verdict: string | null, width: number): string[] {
 	if (state === null) return [cutToWidth(`${id}: no such story`, width)];
 	const stages = stagesOf(state, verdict);
 	return [
-		fitSides(`◆ ${state.id}  ${state.title}`, `${state.priority} ${state.size}`, width),
+		fitSides(`${state.id}  ${state.title}`, `${state.priority} ${state.size}`, width),
 		cutToWidth(stageLine(stages), width),
 		cutToWidth(`AC ${state.acMet}/${state.acTotal} · ${state.red === null ? "Red: —" : `Red: ${state.red}`}`, width),
 	];

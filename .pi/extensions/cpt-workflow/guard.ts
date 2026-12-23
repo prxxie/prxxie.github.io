@@ -70,7 +70,7 @@ function afterCall(toolName: string, input: StoryEditInput, before: string): str
 /** What the dialog shows: the story, and the three checks with a mark each. */
 function dialogTitle(id: string, checks: Check[]): string {
 	const lines = checks.map((check) =>
-		check.skipped ? `– ${check.name}: skipped, no git work tree` : `${check.met ? "✓" : "✗"} ${check.name}`);
+		check.skipped ? `– ${check.name}: skipped, no git work tree` : `${check.met ? "OK" : "FAIL"} ${check.name}`);
 	return `CPT: ${id} → status: done\n\n${lines.join("\n")}`;
 }
 
@@ -108,7 +108,7 @@ export async function guardDoneCall(
 	];
 	const failed = checks.filter((check) => !check.met);
 	if (failed.length === 0) return undefined;
-	const reason = `⚠️ CPT: ${state.id} is not done yet: ${failed.map((check) => check.name).join("; ")}. Finish them, or ask the user to allow it.`;
+	const reason = `CPT: ${state.id} is not done yet: ${failed.map((check) => check.name).join("; ")}. Finish them, or ask the user to allow it.`;
 
 	if (ctx.hasUI !== true || typeof ctx.ui.select !== "function") return { block: true, reason };
 	const answer = await ctx.ui.select(dialogTitle(state.id, checks), [BLOCK, ALLOW]);

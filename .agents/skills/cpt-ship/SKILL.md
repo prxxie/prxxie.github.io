@@ -11,38 +11,35 @@ dependencies are `done`, and confirm it with the user.
 ## 1. Load context (read only)
 
 1. `AGENTS.md` § PROJECT — commands and conventions. In standard/full tiers also `docs/01-overview/conventions.md`.
-   For each layer the story touches, load its stack pack (`cpt-stack-<name>`, listed under Stack packs) and follow its
-   "How this plugs into cpt-ship" steps and references. `conventions.md` overrides a pack where they differ. A pack
-   whose frontmatter says `status: unverified` has never been run end to end: confirm each version-sensitive command
-   and version pin against current official docs before you rely on it, and say in the report which ones you checked.
-   If a layer has no pack, `conventions.md` (lite: `AGENTS.md`) governs it — do not install one mid-story on your own:
-   note it and let `cpt-pack` decide.
-2. The story's context: `node .agents/scripts/docs-query.mjs pack <STORY-ID>` prints the story, its `refs` (an
-   anchored ref is one section, not the file) and the ADRs and OQs it names, each with its word count. Read **only**
-   that, and do not open those files again. An entry marked `not printed` (not Markdown, or outside the project) is
-   opened only if the story needs it. `over budget` (exit 1) means the story pulls in too much: say so in the plan, and
-   prefer a section to a whole file.
-3. The code the story will touch: find it, and read up to three neighbouring files of the same kind to match their
-   conventions. In a greenfield project with no such files yet, the stack pack's references are the convention.
+   For each layer the story touches, load its stack pack (`cpt-stack-<name>`, listed under Stack packs). The per-pack
+   loading sequence, the `status: unverified` rule and the no-pack fallback are in
+   [references/context.md](references/context.md); load it when a pack is installed, `unverified`, or a layer has none.
+2. The story's context, in one call: `node .agents/scripts/docs-query.mjs pack <STORY-ID>`. Read **only** what it
+   prints. What it prints, and the `not printed` / `over budget` fallbacks, are in
+   [references/context.md](references/context.md); load it when a ref does not resolve or the pack is over budget.
+   Reuse loaded context across back-to-back stories.
+3. The code the story touches: find it, read up to three neighbouring files of the same kind to match conventions;
+   greenfield with none yet, the stack pack's references are the convention.
 
 ## 2. Definition of Ready gate
 
-Check R1–R8 from `.agents/rules/03-definition-of-ready-and-done.md` (lite tier: R1–R3, plus R8 as soon as two stories are in progress). If any fails, **stop**:
+Check R1–R8 from `.agents/rules/03-definition-of-ready-and-done.md` (lite tier: R1–R3, plus R8 as soon as two stories are in progress). If any fails — R4, an open question still open, is the usual one — **stop**:
 report which check failed and what unblocks it (an OQ to answer, a dependency to ship, a contract to specify, or a
 lane still `in-progress`). Do not start "the parts that are clear".
 
 ## 3. Plan
 
-State in ≤10 lines: files to create or change, the test list (one or more per AC, plus edge cases from § 5), and
-safety flags (⚠️ migration, breaking contract, security-sensitive per rule 06). Write each flag into the story's § 5 as
-a `- ⚠️ <flag>` line: the review tier reads it (ADR-0008). For stories touching security-sensitive areas or breaking a
-contract, wait for the user's go-ahead.
+State in ≤10 lines: files to create or change, the test list (one or more per AC, plus § 5 edge cases), and safety
+flags (⚠️ migration, breaking contract, security-sensitive per rule 06). Write each flag into the story's § 5 as a
+`- ⚠️ <flag>` line — the review tier reads it (ADR-0008). For a security-sensitive area or a breaking contract, wait
+for the user's go-ahead.
 
 Set story `status: in-progress`. Create the branch per `.agents/rules/04-git.md` if the tier and repo use branches.
 
-A lane is one dependency chain from `docs/03-stories/delivery-plan.md`. A story it waits on, or one that waits on it, must
-not be `in-progress` — that is an R8 failure, so finish or park it first. An independent lane, and a branch of its own lane,
-may run at the same time; run `verify-docs.mjs` after both status changes and expect no lane error. A shared `refs` warning fails `--strict`: split the edited docs between the stories, or sequence them.
+A lane is one dependency chain from `docs/03-stories/delivery-plan.md`: a story it waits on, or that waits on it, must
+not be `in-progress` (R8) — finish or park it first. An independent lane, and a branch of its own lane, may run at the
+same time; run `verify-docs.mjs` after both status changes and expect no lane error. A shared `refs` warning fails
+`--strict`: split the edited docs between the stories, or sequence them.
 
 ## 4. Build — tests first
 
@@ -51,47 +48,43 @@ For each acceptance criterion, in order:
 2. Implement the minimum to pass. Run it.
 3. Refactor with tests green.
 
-Foundation stories and stories with many small similar criteria may batch: all tests first, one red run, then
-implement (rule 05 § 1) — say so in the report.
+Stories with many small similar criteria may batch: all tests first, one red run, then implement (rule 05 § 1) — say
+so in the report.
 
-Then: edge cases and unhappy paths from § 5. Follow rules 05 (testing) and 06 (security).
+Then edge cases and unhappy paths from § 5, under rules 05 (testing) and 06 (security).
 
 **New dependency?** Run `cpt-research` scoped to that library first — one § 5 row (pinned version, license,
 maintenance, compatibility, CVE/deprecation, alternative considered) — and get rule 06 approval before any manifest
 changes. A version bump needs the same row re-checked.
 
-**Discovered a gap?** If the story or docs do not say what to do and the answer would change behavior: stop, record
-an open question (`cpt-decide`), and ask the user. Do not pick an answer silently.
+**Discovered a gap?** If the story or docs do not say what to do and the answer would change behavior, stop, record
+an open question (`cpt-decide`) and ask — never pick an answer silently.
 
 ## 5. Verify (executed, not assumed)
 
-Run, in this order, using the commands in `AGENTS.md` § PROJECT: build, lint/typecheck, full test suite. Paste the
-summary lines of each result into your report. If a command is missing or marked `(planned)`, say so — do not claim
-it passed. If something fails, fix it; if it fails twice the same way, stop and report.
+Run, in this order, using the commands in `AGENTS.md` § PROJECT: build, lint/typecheck, full test suite. Paste each
+result's summary lines into your report. A command missing or marked `(planned)` is reported as such, never as
+passed. Fix failures; the same failure twice means stop and report.
 
-**A story that changes a screen also runs the design gates (D9)**, all in `.agents/scripts/`: `design-tokens --check`,
-`check-contrast`, `check-tokens`, `check-fonts` when `locales` holds `vi`, `check-tells`, `design-audit`.
+**A story that changes a screen also runs the mockup gate (D9)** (`mockup-check.mjs` over `screens.md` + `mockups/`). Load its approved mockup (§ 2 names the `SCR` id) before building; screenshot the result beside it.
 
 **Record what ran in the evidence bundle.** First `git add -N <file>` each new file, so it is in the diff the bundle
-copies and hashes (an untracked file outside `docs/` and `tests/` fails D8 as a scratch file). Then, one `--ran` per
+copies and hashes (an untracked file outside `docs/` and `tests/` fails D8 as a scratch file). Then one `--ran` per
 command with its exit code:
-`node .agents/scripts/verify-docs.mjs --review <STORY-ID> --diff <default branch> --ran "<command>=<exit>"`. Each record
-carries a hash of the change, so the reviewer re-runs only what ran on another state; after § 6's last edit, run the
-command again — every `stale: re-run …` line it prints is a check to run and record again before § 7.
+`node .agents/scripts/verify-docs.mjs --review <STORY-ID> --diff <default branch> --ran "<command>=<exit>"`. After
+§ 6's last edit, run it again — every `stale: re-run …` line is a check to run and record again before § 7.
 
 **A story with a user interface is also checked in a real browser** where the tool has browser automation, per
-`cpt-review/references/ui-verification.md`: walk each acceptance criterion, and record the page, the action, the result
-and a screenshot. This complements the automated tests; it never replaces them. Use only local or test environments and
-test data, never production or real accounts.
+`cpt-review/references/ui-verification.md`: walk each criterion, record page, action, result and a screenshot — it
+complements the tests, never replaces them. Local or test environments and test data only, never production.
 
 ## 6. Docs
 
 - Update `02-reference/` (and overview docs) for any contract or behavior that changed or was added.
-- If this story made a `(planned — …)` command runnable (normally US-FND-001), replace it in `AGENTS.md` § PROJECT
-  and `environment-setup.md` with the command exactly as you ran it, and remove the marker.
-- Story file: tick the `Done` cell of every criterion the change meets (`[x]`). Every row must be ticked before
-  `status: done` — **only after** § 7 approves — because `D1` asks for all of them; a criterion that cannot be met keeps
-  the story out of `done`, and § 7's verdict keeps it out.
+- When this story makes a `(planned — …)` command runnable (normally US-FND-001), replace the marker in `AGENTS.md`
+  § PROJECT and `environment-setup.md` with the command exactly as you ran it.
+- Story file: tick the `Done` cell of every criterion the change meets (`[x]`) — every row ticked before
+  `status: done`, **only after** § 7 approves (D1 asks for all); an unmet criterion, and § 7's verdict, keep it out.
 - Full tier: update TC rows in `05-quality/test-cases.md`.
 - Run `node .agents/scripts/verify-docs.mjs --fix` — it regenerates the epic table and all counts.
 - Run `node .agents/scripts/verify-docs.mjs --diff <default branch>`: a warning names a file a doc `covers:` that
@@ -108,42 +101,39 @@ marked `done` but not merged, set it back to `in-progress` first (rule 03 § 3 r
 
 - `light` — one reviewer, `cpt-reviewer-light`: one merged pass on a cheaper model.
 - `full` — `cpt-reviewer-requirement` and `cpt-reviewer-risk` in parallel, each seeing only the bundle and the repository,
-  not each other; merge their findings with `cpt-review`'s `[single pass]` rule unchanged — a finding both reach is
-  confirmed, one only one reaches is marked `[single pass]`.
+  not each other; merge findings by `cpt-review`'s `[single pass]` rule — both reach it: confirmed, one reaches it:
+  marked `[single pass]`.
 
 Run `full` whenever the user asks for it; never run `light` when the bundle names a sensitive path or a ⚠️ flag, whoever
 asks. Without those agents (another tool, no subagents), run the tier inline as `cpt-review` § 3 describes.
 
 **Save each report, then re-review the delta** (US-RVW-004). After every review, write the merged report verbatim to
-`$(git rev-parse --git-dir)/cpt/review/<STORY-ID>.report.md`, next to the bundle, keeping its `Bundle:` line: the next
-`--review` finds the state that report read by that change hash. After CHANGES REQUIRED, fix, re-verify (§ 5) and rerun `--review`; its
-`Review mode` row reads `delta`, and the reviewers of its tier check the previous findings and the delta only
-(`cpt-review` § 3). The third CHANGES REQUIRED on the same story makes the next review a full one: the bundle reads
-`full` with the reason, and the report repeats it.
+`$(git rev-parse --git-dir)/cpt/review/<STORY-ID>.report.md`, keeping its `Bundle:` line — the next `--review` finds
+the state it read by that hash. After CHANGES REQUIRED, fix, re-verify (§ 5) and rerun `--review`: its `Review mode` row reads `delta`,
+and its tier checks the previous findings and the delta only (`cpt-review` § 3). The third CHANGES REQUIRED makes the next review full — the bundle states the reason and the report repeats it.
 
 **Log the findings** (US-RVW-005; standard and full tiers, never `lite`). After saving the report, append each Critical
-and Medium finding to `docs/05-quality/review-findings.md` (create it from `.agents/templates/review-findings.md`): date,
-story, origin, area, key, empty outcome — one row per key per story, so a finding that survives a round is not logged
-twice. For each `Promote:` line, ask the user. On yes, write the proposed line through the normal doc flow and set
-`promoted: <file>` on every row of that key; on no, set `declined: <reason>` with the user's reason.
+and Medium finding to `docs/05-quality/review-findings.md` (create from `.agents/templates/review-findings.md`): date,
+story, origin, area, key, empty outcome — one row per key per story, so a finding surviving a round is not logged
+twice. For each `Promote:` line, ask the user; on yes write it through the normal doc flow and set `promoted: <file>` and, on no, `declined: <reason>`
+(with the user's reason) on every row of that key.
 
-For each `Route:` line, ask the user — it reads
-`Route: <key> — <interview|contract|story> → <OQ|CR|story>: <proposed record in one sentence>`. On yes, open the record
-through `cpt-decide` (`OQ-…`), `cpt-change` (`CR-…`) or `cpt-plan` § Re-planning (`story`; a `done` story takes a new
-story, not an edit) and write `routed: <id>` on that row; on no, write `not routed: <reason>` with the user's reason.
+For each `Route:` line, ask the user — `Route: <key> — <interview|contract|story> → <OQ|CR|story>: <proposed
+record in one sentence>`. On yes, open it through `cpt-decide` (`OQ-…`), `cpt-change` (`CR-…`) or `cpt-plan` § Re-planning (`story`; a `done`
+story takes a new story, not an edit) and write `routed: <id>`; on no, `not routed: <reason>` with the user's reason.
 Never open a record without the yes. Two warnings stand until the row settles them:
 `finding '<key>' of <story> has origin '<origin>' and is not routed` stands until the row carries `routed:` or
 `not routed:`; `finding '<key>' of <story> is routed to '<id>', which does not exist` stands until the id names an
 existing OQ, CR or story.
 
 **Review in a fresh context where the tool allows it** — a subagent, a new session, or a separate model call that sees
-only the story, the diff and the rules. The agent that wrote a change has already decided it is correct; with no fresh
-context, read the diff as a reviewer would — findings first, in writing, and fix nothing until the list is complete.
+only the story, the diff and the rules (the author has already decided the change is correct). With no fresh context,
+read the diff as a reviewer: findings first, in writing, fix nothing until the list is complete.
 
 ## 8. Commit and report
 
-Commit per rule 04 (code + docs together) if the user asked for commits or the project's workflow says so. Without
-a remote, merge the approved branch locally per rule 04 § 4. Report:
+Commit per rule 04 (code + docs together) when asked or the workflow says so; without a remote, merge the approved
+branch locally (rule 04 § 4). Report:
 
 ```
 Shipped US-XXX-nnn — <title>

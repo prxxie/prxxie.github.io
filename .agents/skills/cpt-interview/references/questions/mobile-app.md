@@ -5,7 +5,7 @@ Answers go to brief § 14 "Type-specific" under a `### mobile-app` heading, unle
 | # | Question | Notes / default |
 |---|----------|-----------------|
 | M1 | **[lite]** Platforms: iOS, Android, both? Tablets? Minimum OS versions? | |
-| M2 | **[lite]** List the main screens and the primary user flow. | Becomes `02-reference/screens/` |
+| M2 | **[lite]** List the main screens and the primary user flow. | Becomes `02-reference/screens.md` |
 | M3 | Native (Swift/Kotlin) or cross-platform (Flutter, React Native, KMP)? Existing team skills? | Both platforms + small team → cross-platform |
 | M4 | Does it work offline? What must sync, and how are conflicts resolved? | Offline drives the data architecture — ask early |
 | M5 | Device features: camera, location, push notifications, biometrics, Bluetooth, background tasks? | Each needs permission copy and store review notes |

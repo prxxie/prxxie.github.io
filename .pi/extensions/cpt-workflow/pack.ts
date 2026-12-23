@@ -70,7 +70,7 @@ function packBar(summary: PackSummary, budget: number): { bar: string; percent: 
 export function packLines(text: string, story: string | undefined, budget: number, width: number, errorColour: (value: string) => string, expandKey: string): string[] | null {
 	const summary = parsePack(text);
 	if (summary.entries.length === 0) return null;
-	const lines = [fitSides(`◆ cpt_doc_pack ${story ?? ""}`.trimEnd(), `${count(summary.total ?? 0)} / ${count(budget)} words`, width)];
+	const lines = [fitSides(`cpt_doc_pack ${story ?? ""}`.trimEnd(), `${count(summary.total ?? 0)} / ${count(budget)} words`, width)];
 	for (const entry of summary.entries) {
 		lines.push(fitSides(`${entry.kind.padEnd(5)}  ${entry.label}`, entry.notPrinted ? "not printed" : count(entry.words ?? 0), width));
 	}

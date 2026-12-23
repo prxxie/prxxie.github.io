@@ -14,9 +14,11 @@ Turn the brief and docs into a backlog in `docs/03-stories/` that `cpt-ship` can
 
 ## Procedure
 
-1. **Epics.** Group scope into 3–12 epics by capability area (not by layer). Always include
+1. **Epics.** Group scope into epics by capability area (not by layer) — one epic per capability a user can name,
+   as many as the capability areas need. Always include
    `EPIC-00-foundation` (code `FND`): repository setup, tooling, CI, base layout, auth skeleton if needed,
-   deployment pipeline. Propose the epic list (id, code, one-line goal) to the user and wait for confirmation.
+   deployment pipeline. Do not merge unrelated capabilities to hit a count, and do not split one capability across
+   layers. Propose the epic list (id, code, one-line goal) to the user and wait for confirmation.
    When two or more groupings are plausible, compare them per
    [references/comparing-options.md](references/comparing-options.md) and report the ranking with the reason it won.
 2. **Stories.** For each epic, write stories from `.agents/templates/story.md`:
@@ -28,7 +30,18 @@ Turn the brief and docs into a backlog in `docs/03-stories/` that `cpt-ship` can
      nothing at planning time — the cell records evidence that does not exist yet.
    - **Contract** section filled or linked to `02-reference/`. If the reference layer lacks a contract the story needs,
      add it there (and say so in the report).
+   - **Screen stories carry their mockup.** A story that builds or changes a screen names its `SCR` id in § 2
+     Context, and the screen's mockup in `docs/02-reference/mockups/index.md` is `approved`. No approved mockup
+     means the story is `draft` (R4) until `cpt-mockup` draws it and the client signs it — the UI is not guessed
+     at ship time.
    - **Size** S/M/L; split anything larger. **Priority** P0–P3.
+   - **Right-sized stories.** Split by independently verifiable user outcome, not by operation. The CRUD verbs
+     of one entity that share one screen and one contract (list, create, detail, assign, change state) are one
+     vertical story unless each is accepted or released separately — a story per verb multiplies the per-story
+     ceremony of `cpt-ship` (context load, branch, review, verify, merge) without adding verifiability. For a
+     small single-deliverable project the backlog is the foundation story plus a few capability stories, not a
+     story per operation. If two adjacent stories would always ship together in one sitting and neither is
+     independently releasable, merge them.
    - **depends_on** only real dependencies (needs code or data from that story). No cycles.
    - **Status** — for every open question that touches the story, decide with the user (one batched question per
      round, not per story):

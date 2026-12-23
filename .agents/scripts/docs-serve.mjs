@@ -332,7 +332,7 @@ export function startLines(root, host, port) {
     for (const address of networkAddresses(host)) {
         lines.push(`  network: http://${address.includes(":") ? `[${address}]` : address}:${port}${VIEWER_URL}`);
     }
-    lines.push("⚠️ anyone who can reach this machine can read docs/ while this runs. --host 127.0.0.1 keeps it local.");
+    lines.push("Warning: anyone who can reach this machine can read docs/ while this runs. --host 127.0.0.1 keeps it local.");
     return lines;
 }
 

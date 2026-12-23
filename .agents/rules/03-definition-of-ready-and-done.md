@@ -40,7 +40,7 @@ A story may be marked `done` only when every check below holds **for the project
 | D6 | `cpt-review` verdict is APPROVE or APPROVE WITH NITS; then story frontmatter `status: done`; any open question discovered during work is recorded |
 | D7 | `verify-docs.mjs --fix` passes (generated blocks regenerated, no errors) |
 | D8 | The change is ready to commit: code and docs together, no scratch files, and committed per `04-git.md` where the project commits — a review of a working tree grades this as "ready to commit", because `cpt-ship` commits after the review (§ 8) |
-| D9 | A screen the story changes follows `docs/02-reference/design-system.md` — tokens only, no literal colour, size or font at the call site — and the mechanical gates are green — the six in `.agents/scripts/`: `design-tokens.mjs --check`, `check-contrast.mjs`, `check-tokens.mjs`, `check-fonts.mjs` when `locales` holds `vi`, `check-tells.mjs`, `design-audit.mjs`. Focus, dark-mode completeness and layout stability are browser checks recorded in the story's evidence |
+| D9 | A screen the story changes follows its approved mockup (`docs/02-reference/mockups/`, signed off per screen) and the shared `@theme` in `theme.css` — theme utilities only, no literal colour, size or font at the call site — and `mockup-check.mjs` is green. Layout, focus visibility and dark-mode completeness are browser checks: a screenshot of the built screen beside the mockup is recorded in the story's evidence |
 
 The `Done` cell of a criterion is ticked only in the change whose covering test case is green — `cpt-ship` writes it in the
 change that makes the story `done`, `cpt-review` reads it, and a `done` story with an unticked criterion has not met D1.

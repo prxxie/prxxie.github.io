@@ -1,0 +1,21 @@
+/* Mockup theme — copy to docs/02-reference/mockups/theme.css and fill from the brief/brand.
+   Tailwind v4 CSS-first. Semantic roles only; screens never write a value outside this file.
+   Colours are hex on purpose: mockup-check.mjs computes contrast from them. */
+@import "tailwindcss";
+
+@theme {
+  --font-body: system-ui, sans-serif;
+  --color-bg: #f6f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #1c2420;
+  --color-muted: #55635b;
+  --color-line: #d9dedb;
+  --color-edge: #6b7a71;
+  --color-primary: #166b4d;
+  --color-primary-fg: #ffffff;
+  --color-success: #1e6b3a;
+  --color-warning: #8a5a00;
+  --color-danger: #b3261e;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));

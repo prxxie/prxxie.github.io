@@ -27,11 +27,11 @@ One file — `docs/05-quality/acceptance-signoff.md` — one row per gate, creat
 A gate is **per milestone**, not per project: G1/G2 once at the start (re-signed after a baseline-changing CR), G3/G4
 for each milestone or production release. Reuse the row by appending to `## History` and resetting `Status: pending`.
 
-**G2 evidence when a design record exists.** A project with `02-reference/design-system.md` has one more thing to
-approve than a contract table: the specimen, shown with the product's own words before any seed was locked, is G2
-evidence, and the same six gates D9 names in `.agents/scripts/` — `design-tokens --check`, `check-contrast`,
-`check-tokens`, `check-fonts` when `locales` holds `vi`, `check-tells`, `design-audit` — must be green on that tree. A
-project with no design record is signed without them: G2 never demands a file the product does not have.
+**G2 evidence when mockups exist.** A project with `02-reference/mockups/` has one more thing to approve than a
+contract table: the mockup set the client signed off per screen (the `index.md` approval rows and their hashes)
+is G2 evidence, and the gate D9 names — `mockup-check` in `.agents/scripts/` — must be green on that tree, with
+no `approved` row stale. A project with no rendered surface has no mockups and is signed without them: G2 never
+demands a file the product does not have.
 
 ## 2. `status` — what is pending
 

@@ -20,9 +20,11 @@ Turn `docs/00-source/brief.md` into the overview and reference layers of the doc
 
 ## Procedure
 
-1. **Read** the brief, `docs/00-source/research.md` when it exists, `.agents/rules/02-docs-navigation.md`, and the
-   layout table in [../cpt-interview/references/tiers.md](../cpt-interview/references/tiers.md). Read every file in
-   `docs/00-source/` the brief cites. A fact taken from the research report keeps its source tag.
+1. **Read** the brief, `docs/00-source/research.md` when it exists, `.agents/rules/02-docs-navigation.md`, the
+   layout table in [../cpt-interview/references/tiers.md](../cpt-interview/references/tiers.md), and one project-type
+   profile per `project_types` entry: `references/profiles/<type>.md` (a type without a profile is covered by
+   `references/doc-specs.md` and `tiers.md` alone). Read every file in `docs/00-source/` the brief cites. A fact
+   taken from the research report keeps its source tag.
 2. **Decide the stack — write its ADR before anything else.** From the brief, take the stack facts and constraints,
    propose what fits (name the alternative you rejected and why), and get the user's decision. Record it in
    `docs/04-decisions/adr/` from `.agents/templates/adr.md`: status `accepted` if the user chose or delegated it
@@ -34,11 +36,17 @@ Turn `docs/00-source/brief.md` into the overview and reference layers of the doc
    and records the result in `AGENTS.md` and `conventions.md`. Read each installed
    `.agents/skills/cpt-stack-<name>/SKILL.md` before step 6: the docs must state the conventions the project actually
    follows, not a generic stack's. Layers with no matching pack are covered by `conventions.md` alone — say which.
-4. **Plan the file list.** From the tier and `project_types`, list every file to generate (✅ and applicable ◐ rows).
-   Show the list to the user in one message, then proceed unless they object.
+4. **Plan the file list.** From the tier, `project_types`, and the profiles' `requires:` lines and conditional
+   rules, list every file to generate (✅, applicable ◐ rows, and profile requirements). Union shared docs once and
+   drop reference docs no profile or brief requirement calls for. Show the list to the user in one message, then
+   proceed unless they object.
 5. **Existing docs.** If a target file already exists, update it in place: keep content not derived from the brief,
    and never delete a section someone added by hand. Report what changed per file.
-6. **Write each file** following [references/doc-specs.md](references/doc-specs.md). Rules:
+6. **Write each file** following [references/doc-specs.md](references/doc-specs.md) and the project-type profiles.
+   Rules:
+   - **Apply every type profile.** Union the docs their `requires:` lines and conditional rules ask for, deduplicate
+     shared docs, and follow each profile's emphasis for architecture, contracts, conventions, and NFRs. A doc a
+     profile marks conditional is written only when the brief supports it.
    - Carry source tags from the brief into the docs where a fact could be challenged.
    - Anything the brief does not support is an assumption: tag it `[assumption: OQ-nn]` (rule 02 § 7) and add or
      reuse an open question in `docs/04-decisions/open-questions.md` (create from
@@ -94,3 +102,4 @@ Turn `docs/00-source/brief.md` into the overview and reference layers of the doc
   its own rules.
 - Fill a release record, an incident, or a gate signature — those belong to `cpt-release`, `cpt-ops`, `cpt-signoff`.
 - Copy the brief verbatim. The docs restructure it for lookup; the brief remains the record of what was said.
+- Write a reference doc no project type profile or brief requirement calls for; omit it and say why in the report.

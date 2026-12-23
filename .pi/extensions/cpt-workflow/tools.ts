@@ -127,9 +127,9 @@ function cutToLimit(output: string): string {
 
 /** The texts a model gets when a doc query did not finish or never started — US-PIA-003's words, for the query. */
 const QUERY_STOPPED = (command: string) =>
-	`⚠️ CPT: the doc query was stopped before it finished (timeout or abort). Run \`${command}\` by hand if you need it.`;
+	`CPT: the doc query was stopped before it finished (timeout or abort). Run \`${command}\` by hand if you need it.`;
 const queryCouldNotRun = (reason: string, command: string) =>
-	`⚠️ CPT: the doc query could not run (${reason}). Run \`${command}\` by hand if you need it.`;
+	`CPT: the doc query could not run (${reason}). Run \`${command}\` by hand if you need it.`;
 
 const string = (description: string) => ({ type: "string", description });
 
@@ -228,7 +228,7 @@ export type Exec = (command: string, args: string[], options: { cwd?: string; si
 export async function runQuery(exec: Exec, root: string, tool: QueryTool, params: Params, signal: AbortSignal | undefined) {
 	// A parameter must stay an argument: a value that starts with "-" would be read as a CLI option such as --docs.
 	const option = Object.values(params).find((value) => typeof value === "string" && value.startsWith("-"));
-	if (option !== undefined) return text(`⚠️ CPT: '${option}' starts with '-', so the CLI would read it as an option: refused.`, true);
+	if (option !== undefined) return text(`CPT: '${option}' starts with '-', so the CLI would read it as an option: refused.`, true);
 	const args = tool.argv(params).map(String);
 	const command = `node ${QUERY} ${args.map(shQuote).join(" ")}`;
 	let result: ExecResult;

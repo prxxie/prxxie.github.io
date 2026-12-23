@@ -5,17 +5,17 @@ description: Cut and deploy a release — gather what shipped since the last one
 
 # cpt-release [<version> | --hotfix <US-…>]
 
-`cpt-ship` ends at "reviewed, committed, merged". This skill starts there and ends at "running in an environment,
-with evidence and a written way back". A release is a **record plus proof**, never a push plus a promise.
+`cpt-ship` ends at "reviewed, committed, merged"; this skill ends at "running in an environment, with evidence and
+a written way back": a **record plus proof**, never a push plus a promise.
 
-Read first: `AGENTS.md` § PROJECT (build/test/deploy commands, tier), `docs/01-overview/deployment.md` (environments,
-pipeline, who may deploy), `docs/07-release/README.md` (last release), and the stories that shipped since it.
+Read first: `AGENTS.md` § PROJECT (commands, tier), `docs/01-overview/deployment.md` (environments, pipeline,
+who may deploy), `docs/07-release/README.md` (last release), and the stories that shipped since it.
 
 ## 0. Tier and refusal
 
 | Tier | Behaviour |
 |------|-----------|
-| `lite` | Release records are optional. If the project is deployed anywhere, write a one-page record; skip § 5 promotion when there is only one environment. |
+| `lite` | Records optional; deployed anywhere → a one-page record; skip § 5 promotion with one environment. |
 | `standard` | Every deployment to a shared or production environment gets a record. |
 | `full` | Every deployment gets a record, and production additionally needs `cpt-signoff` gate G4 before § 5. |
 
@@ -28,16 +28,15 @@ pipeline, who may deploy), `docs/07-release/README.md` (last release), and the s
 - The only way forward requires a secret in the record, in a command line, or in the repo.
 - Production, and `cpt-signoff` gate G4 is unsigned (full tier).
 
-Never invent an environment, a command, or a URL. Reuse what `deployment.md` and `AGENTS.md` § PROJECT say, and if they
-are stale, fix them in the same change (rule 03 D5).
+Never invent an environment, command or URL: reuse `deployment.md` and `AGENTS.md` § PROJECT, fixing them in the
+same change if stale (rule 03 D5).
 
 ## 1. Gather what shipped
 
-1. Find the previous release: the newest record in `docs/07-release/` with `status: deployed`. Its `version` is
-   `previous`; its `date` (or `commit`) is the baseline.
-2. List the stories that closed the gap — do not guess from memory:
-   - `git log <previous-commit>..HEAD --oneline --grep 'US-[A-Z]\{2,6\}-[0-9]\{3\}'` for the commits,
-   - then confirm each story's frontmatter is `status: done` and the story is not already listed in an earlier record.
+1. Find the previous release (newest `status: deployed` record in `docs/07-release/`): its `version` is `previous`,
+   its `date`/`commit` the baseline.
+2. List the stories that closed the gap — do not guess from memory: `git log <previous-commit>..HEAD --oneline
+   --grep 'US-[A-Z]\{2,6\}-[0-9]\{3\}'`, then confirm each is `status: done` and not in an earlier record.
 3. For each story, take the ⚠️ safety flags out of its review/commit messages: breaking contract, data migration,
    security-sensitive. These decide the version in § 2 and the order of § 3.
 4. If nothing shipped, say so and stop. There is no empty release.
@@ -52,16 +51,18 @@ are stale, fix them in the same change (rule 03 D5).
 | Any new story, new endpoint, new screen, new capability | **minor** |
 | Only `fix:` stories, refactors, docs, dependency patches | **patch** |
 
-Pre-1.0 projects still bump minor for breaking changes and say so in the record's `## Changes` — an unpublished
-contract breaking is not a major event for a project nobody depends on yet.
+Pre-1.0 projects bump minor for breaking changes and say so in `## Changes` — breaking an unpublished contract is
+not a major event nobody depends on yet.
 
-`--hotfix` always produces a patch. A hotfix that needs a minor or major bump is a release, not a hotfix: stop and run
-the normal path on a branch.
+`--hotfix` is always a patch; one needing minor/major is a release — stop and run the normal path on a branch.
 
 ## 3. Release-readiness gate — RR1–RR8
 
-Run `.agents/rules/03-definition-of-ready-and-done.md` § 4 in full. Report each check with its evidence; a check with
-no evidence is a failed check, not a note. Any failure stops the release — do not deploy "the parts that are ready".
+Run `.agents/rules/03-definition-of-ready-and-done.md` § 4 in full — the definitions live there, linked, not copied.
+Gate names: RR1 stories done, DoD on this commit · RR2 built-and-tested commit · RR3 setup/deployment docs current ·
+RR4 migrations reversible or backed up · RR5 rollback rehearsed · RR6 env config diffed · RR7 post-deploy checks
+listed · RR8 version follows the change set, `previous` named. Report each check with its evidence; a check with no
+evidence is a failed check, not a note. Any failure stops the release — do not deploy "the parts that are ready".
 
 ## 4. Write the release record
 
@@ -69,19 +70,10 @@ no evidence is a failed check, not a note. Any failure stops the release — do 
 the theme or version. Fill `docs/07-release/README.md`'s `cpt:releases` block by running
 `node .agents/scripts/verify-docs.mjs --fix` — never type the index by hand.
 
-Copy `.agents/templates/release.md` and complete every section; `verify-docs.mjs` rejects a record with an empty
-required section, an unknown story id, a `deployed` record without a commit, or a production record without an
-approver.
-
-- **Included stories** — table of `US-…` ids with title and epic. Only `done` stories.
-- **Changes** — breaking ⚠️ first, then features, then fixes, in the user's words, not commit subjects.
-- **Migrations** — forward, backfill, reverse; `none — <reason>` when there are none. Irreversible steps say ⚠️ and
-  name the backup that makes them recoverable.
-- **Pre-release gates** — RR1–RR8 with the evidence: commit sha, exact commands, result lines.
-- **Deployment** — the exact steps per environment, in order, as commands from `deployment.md`. Not "run the pipeline".
-- **Post-deploy checks** — the smoke path through each critical flow, the SLO/error-budget signal, and how long to watch.
-- **Rollback** — trigger, steps, data implications, who runs it. Copy the commands, not a reference to another doc.
-- **Notes** — known issues shipped anyway, follow-ups, related change requests and incidents.
+Copy `.agents/templates/release.md` — the template is the record's shape — and complete every section;
+`verify-docs.mjs` rejects a record with an empty required section, an unknown story id, a `deployed` record without
+a commit, or a production record without an approver. The section-by-section checklist and the evidence shapes are
+in [references/release-record.md](references/release-record.md); load it at this step. Required sections: Included stories · Changes · Migrations · Pre-release gates · Deployment · Post-deploy checks · Rollback · Notes.
 
 The record is written **before** deploying (`status: planned`), updated **as** you deploy (evidence, sha), and finalized
 (`status: deployed` or `rolled-back`) after § 6 — a record written from memory afterwards is a fiction.
@@ -91,16 +83,15 @@ The record is written **before** deploying (`status: planned`), updated **as** y
 Promote in order; never skip an environment that `deployment.md` lists unless the record says why.
 
 1. **Staging** (or the first non-production environment): deploy the exact commit you verified. Re-run the smoke path.
-   If staging fails, fix on a story branch — do not "deploy again and hope".
-2. **Production**: only with staging green, and (full tier) gate G4 signed. State in one line who is deploying, what
-   changes for users, and what you will watch. Record that same person in `approved_by` — a production record without
-   an approver is rejected by `verify-docs.mjs`, because "the release was approved" with no name on it is exactly the
-   claim an auditor cannot check.
-3. Record for each environment: environment, timestamp (UTC), commit sha, pipeline/run id or command, who ran it, result.
-   Redact secrets — a token in a release record is a leaked token.
+   If staging fails, fix on a story branch — never redeploy and hope.
+2. **Production**: only with staging green, and (full tier) gate G4 signed. State in one line who deploys, what
+   changes for users, and what you will watch; record that person in `approved_by` — a production record without an
+   approver is rejected by `verify-docs.mjs` ("the release was approved" with no name is a claim no auditor can check).
+3. Record each environment's evidence in the record (fields in
+   [references/release-record.md](references/release-record.md)); redact secrets — a token in a release record is a
+   leaked token.
 
-If a step in `deployment.md` turns out to be wrong, the doc is wrong: fix it in the same change and say so in the
-report. The next release will trust it.
+A `deployment.md` step that turns out wrong is the doc's fault: fix it in the same change and say so in the report.
 
 ## 6. Verify after deploy
 
@@ -108,36 +99,35 @@ Run the post-deploy checks from the record, in the deployed environment, and pas
 
 - the smoke path for every critical flow the release touched (browser check where the tool has automation, per
   `cpt-ship` § 5);
-- the health endpoint / readiness probe, with its expected response;
-- the SLO or error-budget signal named in the record, watched for the recorded window;
+- the health endpoint/readiness probe, with its expected response;
+- the SLO/error-budget signal named in the record, watched for the recorded window;
 - a rollback rehearsal for anything with a migration, on non-production data.
 
-Green → `status: deployed`, `commit` and `deployed_at` filled. Red → § 7. Do not report a release as done on the
-strength of a pipeline that turned green: a pipeline proves the artifact, not the behaviour.
+Green → `status: deployed`, `commit` and `deployed_at` filled. Red → § 7. A green pipeline proves the artifact,
+not the behaviour — never report the release done on it.
 
 ## 7. Rollback
 
-Execute the record's rollback procedure — it is written before deploying precisely so that nobody improvises it under
-pressure.
+Execute the record's rollback procedure — written before deploying so nobody improvises it under pressure.
 
-1. Announce in one line: what is being rolled back, to which version, and what users should expect.
+1. Announce in one line: what rolls back, to which version, what users expect.
 2. Run the steps as written. If a step is wrong, stop, note it, and take the next safest step — then fix the record.
-3. Set the record `status: rolled-back` and fill the rollback outcome (what ran, how long, data state).
-4. Open an incident with `cpt-ops` (SEV per impact). The release record links it; the incident owns the follow-up.
-5. Do not re-release the same commit. Fix forward on a story branch, then a new record.
+3. Set `status: rolled-back`; fill the outcome (what ran, how long, data state).
+4. Open an incident with `cpt-ops` (SEV per impact); the record links it, the incident owns follow-up.
+5. Never re-release the same commit: fix forward on a story branch, then a new record.
 
 ## 8. Hotfix path
 
 `cpt-release --hotfix <US-…>` — a production defect that cannot wait for the next planned release.
 
-1. There must be a `fix:` story (`rule 03 § 3`: a post-merge defect is a **new** story, not a reopened one). If none
-   exists, create it with `cpt-plan` first — a hotfix with no story has no acceptance criterion and cannot be reviewed.
-2. Branch from the **deployed tag**, not from the default branch, so the hotfix carries nothing unreleased.
-3. Fast-track DoR to R1–R3 (R8 still applies: no story it waits on may be in progress) and run the full DoD for that one story; `cpt-review` still applies, with the diff scope
-   limited to the fix.
+1. There must be a `fix:` story (rule 03 § 3: a post-merge defect is a **new** story, not a reopened one); create
+   it with `cpt-plan` first — no story, no acceptance criterion, no review.
+2. Branch from the **deployed tag**, not the default branch, so the hotfix carries nothing unreleased.
+3. Fast-track DoR to R1–R3 (R8 still applies: no waited-on story in progress); run the full DoD for that one story;
+   `cpt-review` applies with the diff limited to the fix.
 4. Patch version, minimal record, staging smoke, production, § 6 checks — shortened, never skipped.
-5. Back-merge the fix into the default branch the same day (`git merge --no-ff`), or the next release silently removes
-   it. Say in the record that the back-merge happened.
+5. Back-merge into the default branch the same day (`git merge --no-ff`) or the next release silently removes it;
+   say so in the record.
 
 ## 9. Hand-off
 
@@ -150,10 +140,9 @@ Docs: deployment.md, 07-release/README.md, CHANGELOG updated
 Next: cpt-ops runbook/SLO refresh · cpt-report weekly includes REL-004
 ```
 
-- Update the product changelog if the project has one (root `CHANGELOG.md`), newest version first.
-- `cpt-report` reads release records for its "done in period" section — a release nobody recorded does not exist in
-  the report.
-- A change to `deployment.md` that this release proved wrong, or a new environment, is `cpt-docs` work: record it now.
+- Update the product changelog if there is one (root `CHANGELOG.md`), newest first.
+- `cpt-report` reads release records for "done in period" — an unrecorded release does not exist there.
+- A `deployment.md` change this release proved needed (or a new environment) is `cpt-docs` work: record it now.
 
 ## 10. Things this skill never does
 

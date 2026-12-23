@@ -868,7 +868,7 @@ function fillRisks(wb, data) {
     const range = `$H$${RISKS}:$H$${last}`;
     const openLevels = allowed.filter((level) => level !== "Resolved");
     setFormula(ws, `F${total}`, breakdown(range, openLevels, "—", "  ·  "));
-    setFormula(ws, `H${total}`, `=IF(COUNTA(${range})=0,"","✓ "&COUNTIF(${range},"Resolved"))`);
+    setFormula(ws, `H${total}`, `=IF(COUNTA(${range})=0,"","Resolved: "&COUNTIF(${range},"Resolved"))`);
     ws.autoFilter = `A4:H${last}`;
     band(ws, `A${total + RISKS_NOTE_OFFSET}`, `ACTION REQUIRED — ${needStr(data, "actionRequired", "data")}`);
 }

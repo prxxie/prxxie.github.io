@@ -32,7 +32,7 @@ to build; `.agents/rules/` is the working agreement for *how*.
 | Any time | `cpt-decide` | Open questions and ADRs in `docs/04-decisions/` |
 | Any time | `cpt-change` | Change request applied across docs and stories |
 | Any time | `cpt-visual` | Architecture and decision diagrams in `docs/02-reference/diagrams/` |
-| Any time | `cpt-design` | Three directions derived from the subject and shown as a specimen, the chosen one locked as seeds in `docs/02-reference/design-system.md`, its tokens generated from those seeds and gated |
+| Any time | `cpt-mockup` | An approvable Tailwind mockup set: one HTML page per screen in `docs/02-reference/screens.md`, drawn from the single `@theme` in `docs/02-reference/mockups/theme.css`, gated by `mockup-check.mjs`, and signed off by the client per screen before `cpt-ship` builds it |
 | Any time (full tier) | `cpt-report` | Status or sprint report in `docs/06-reports/` |
 
 **Not sure where to start?** Code but no `docs/00-source/brief.md`: run `cpt-adopt`. No code yet: if

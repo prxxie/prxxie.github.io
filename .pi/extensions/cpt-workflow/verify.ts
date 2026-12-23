@@ -35,10 +35,10 @@ export function spawnError(output: string): string | undefined {
 
 /** The text a model gets when the verifier never ran (US-PIA-003 § 4). */
 export const couldNotRun = (reason: string) =>
-	`⚠️ CPT: the docs verifier could not run (${reason}). Run \`node ${VERIFIER}\` by hand before reporting this task done.`;
+	`CPT: the docs verifier could not run (${reason}). Run \`node ${VERIFIER}\` by hand before reporting this task done.`;
 
 /** The text a model gets when pi stopped the verifier mid-run: a --fix may have rewritten part of docs/ (US-PIA-003 § 4). */
-export const STOPPED = `⚠️ CPT: the docs verifier was stopped before it finished (timeout or abort), so files under docs/ may be half-fixed. Run \`node ${VERIFIER}\` by hand before reporting this task done.`;
+export const STOPPED = `CPT: the docs verifier was stopped before it finished (timeout or abort), so files under docs/ may be half-fixed. Run \`node ${VERIFIER}\` by hand before reporting this task done.`;
 
 /**
  * The footer text for one verifier run (US-PIA-002 § 4). A run pi stopped never finished, and a verifier that could not

@@ -25,8 +25,6 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-import { readSeeds } from "./design-seeds.mjs";
-import { generatedTokens, projectRoot, ROLE_STEPS } from "./design-tokens.mjs";
 import { parseFrontmatter, pyLstrip, pySplitWs, pyStrip, splitLines, subAll } from "./frontmatter.mjs";
 
 export { parseFrontmatter, pyLstrip, pySplitWs, pyStrip, splitLines };
@@ -64,11 +62,6 @@ const SIGN_OFF_STATUSES = new Set(["pending", "signed", "waived"]);
 const REVIEW_SECTIONS = ["Scope", "What was checked", "Findings", "Verdict"];
 const REVIEW_ACCEPTS = new Set(["accept", "accepted", "accept-with-findings", "accept with findings"]);
 const SIGN_OFF_GATES = ["G1", "G2", "G3", "G4"];
-// § 4 of US-DSN-008: the record's sections, in Google DESIGN.md's order, so another tool can read it.
-const DESIGN_SYSTEM_SECTIONS = ["Overview", "Directions", "Colors", "Typography", "Layout", "Elevation", "Shapes",
-    "Motion", "Voice", "Components", "Do's and Don'ts", "The gate"];
-/** The one kind of generated block a design record holds, in § Colors and § Typography (US-DSN-008 § 4). */
-const DESIGN_TOKENS_BLOCK = "design-tokens";
 const SIGN_OFF_COLUMNS = ["Gate", "Criterion", "Evidence", "Status", "Signed by", "Role", "Date", "Note"];
 const PACK_PREFIX = "cpt-stack-";
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
@@ -89,6 +82,10 @@ const PROJECT_TYPES = new Set([
     "web-app", "api-service", "mobile-app", "cli-tool",
     "library", "data-ml", "integration", "desktop-app",
 ]);
+// US-DOC-003: each project type has a profile under cpt-docs that declares the reference docs it requires at
+// standard/full. Resolved from this script's install so a copied verifier never reads another project's profiles.
+const PROFILES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "cpt-docs",
+    "references", "profiles");
 const STORY_REQUIRED = ["id", "title", "epic", "status", "priority", "size", "depends_on", "open_questions"];
 const STORY_LISTS = ["depends_on", "open_questions", "accepted_assumptions", "refs"];
 const FINISHED = new Set(["done", "closed"]);
@@ -941,74 +938,14 @@ function enclosingSection(masked, index) {
     return heading;
 }
 
-/** One role of the DTCG file, resolved: an alias (`{brand.11}`) through the scale it names, a literal as itself. Any
- *  other shape is a finding `tokensFault` has already reported, so it renders as no value rather than a crash. */
-function dtcgRole(dtcg, mode, role) {
-    const value = dtcg.role?.[mode]?.[role]?.$value;
-    if (typeof value === "string") {
-        const [scale, step] = value.replace(/[{}]/g, "").split(".");
-        return { step: `${scale}.${step}`, hex: dtcg[scale]?.[step]?.[mode]?.$value?.hex ?? null };
-    }
-    if (value && typeof value === "object") return { step: "solved", hex: value.hex ?? null };
-    return { step: "solved", hex: null };
-}
-
-/** § Colors: role, the scale step it derives from, and the value in each generated mode. A value the seeds pin says
- *  so — per mode, because a step may be pinned in one mode and solved in the other. */
-function colourBlock(dtcg, seeds) {
-    const pinned = new Set(seeds.overrides.map((item) => `${item.scale}.${item.step}.${item.mode}`));
-    const rows = Object.keys(dtcg.role?.[seeds.modes[0]] ?? {}).sort().map((role) => {
-        const alias = ROLE_STEPS[role] ? `${ROLE_STEPS[role][0]}.${ROLE_STEPS[role][1]}` : null;
-        return [
-            `\`--${role}\``,
-            alias ? `\`${alias}\`` : "solved",
-            ...seeds.modes.map((mode) => {
-                const value = dtcgRole(dtcg, mode, role);
-                if (!value.hex) return "—";
-                return pinned.has(`${alias}.${mode}`) ? `\`${value.hex}\` (pinned)` : `\`${value.hex}\``;
-            }),
-        ];
-    });
-    return table(["Role", "Scale step", ...seeds.modes.map(capitalize)], rows);
-}
-
-/** § Typography: the size steps with their size, then the three families. */
-function typeBlock(dtcg) {
-    const rows = Object.keys(dtcg.size ?? {}).sort((a, b) => Number(a) - Number(b))
-        .map((step) => [`\`--fs-${step}\``, `\`${dtcg.size[step].$value.value}px\``, "—"]);
-    for (const name of Object.keys(dtcg.font ?? {}).sort()) {
-        rows.push([`\`--f-${name}\``, "—", `\`${dtcg.font[name].$value.join(", ")}\``]);
-    }
-    return table(["Type step", "Size", "Family"], rows);
-}
-
-/**
- * Everything a design record's checks and its two tables need, read once: the seeds, the generated files with their
- * markers, and the parsed DTCG file (or null). The verifier and the block renderer share the result through one Map, so
- * a run reads and parses the record's file once (US-DSN-008 AC9).
- */
-function readDesignRecord(target) {
-    const { seeds, problems } = readSeeds(readText(target));
-    if (problems.length) return { seeds: null, problems, root: null, state: null, dtcg: null };
-    const root = projectRoot(target);
-    if (root === null) return { seeds, problems, root, state: null, dtcg: null };
-    return { seeds, problems, root, ...generatedTokens(root, seeds) };
-}
-
 /** Renders the content of generated blocks from the parsed doc set. */
 export class Generator {
-    constructor(stories, questions, epics, oqFile, releases = new Map(), designRecords = new Map()) {
+    constructor(stories, questions, epics, oqFile, releases = new Map()) {
         this.stories = stories;
         this.questions = questions;
         this.epics = epics;
         this.oqFile = oqFile;
         this.releases = releases;
-        this.designRecords = designRecords; // the verifier's cache: one reading per record per run
-    }
-
-    designRecord(target) {
-        if (!this.designRecords.has(target)) this.designRecords.set(target, readDesignRecord(target));
-        return this.designRecords.get(target);
     }
 
     blocking() {
@@ -1260,7 +1197,7 @@ export class Generator {
         const lanes = storyLanes(this.stories, this.epicWaves());
         if (!lanes.length) return "**no lanes** — the backlog holds no story to ship yet\n";
         const node = (id) => id.replace(/[^A-Za-z0-9_]/g, "_");
-        const lines = ["✓ shipped · ▶ next story in the lane", "", "```mermaid", "flowchart LR"];
+        const lines = ["done = shipped · next = next story in the lane", "", "```mermaid", "flowchart LR"];
         const nextIds = [];
         for (const lane of lanes) {
             const stories = lane.order.map((id) => this.stories.get(id));
@@ -1269,7 +1206,7 @@ export class Generator {
             lines.push(`    subgraph ${lane.id}["${lane.id} · ${lane.days.toFixed(1)}d · ${lane.done}/${lane.order.length}"]`);
             lines.push("        direction LR");
             for (const story of stories) {
-                const mark = FINISHED.has(story.status) ? " ✓" : story === next ? " ▶" : "";
+                const mark = FINISHED.has(story.status) ? " (done)" : story === next ? " (next)" : "";
                 lines.push(`        ${node(story.id)}["${story.id}${mark}"]`);
             }
             for (const story of stories) {
@@ -1321,25 +1258,11 @@ export class Generator {
             lanes: "lanes",
             "lane-map": "laneMap",
             skills: "skillBudget",
-            [DESIGN_TOKENS_BLOCK]: "designTokens",
         };
         const renderer = renderers[kind];
         return renderer ? this[renderer](target, section) : null;
     }
 
-    /**
-     * The design record's two token tables, from the DTCG file its seeds generate (US-DSN-008 AC5). `undefined` leaves
-     * the block alone: an unfilled record, or generated tokens that no longer match the seeds, is already the one
-     * design finding the record gets.
-     */
-    designTokens(target, section) {
-        if (section !== "Colors" && section !== "Typography") return undefined; // § 4 allows the block nowhere else
-        const record = this.designRecord(target);
-        // `dtcg` is null only when a finding was already raised: the seeds are empty, the outputs are stale, or the
-        // file does not hold the tokens (AC2, AC4, AC9).
-        if (!record.dtcg) return undefined;
-        return section === "Typography" ? typeBlock(record.dtcg) : colourBlock(record.dtcg, record.seeds);
-    }
 }
 
 // --------------------------------------------------------------------------- checks
@@ -1355,12 +1278,6 @@ export class Verifier {
         this.logicalRoot = path.dirname(this.logicalDocs);
         this.findings = [];
         this.epics = [];
-        this.designRecords = new Map(); // one Reading per design record per run, shared with the block renderer
-    }
-
-    designRecord(target) {
-        if (!this.designRecords.has(target)) this.designRecords.set(target, readDesignRecord(target));
-        return this.designRecords.get(target);
     }
 
     /** A canonical path back to the spelling the user asked for: `docs/` may be a symlink, and every relative link in a
@@ -1685,6 +1602,40 @@ export class Verifier {
     }
 
     // -- brief and AGENTS.md -------------------------------------------------
+
+    /**
+     * A confirmed standard/full project names one or more project types in `brief.md`; each type profile's
+     * `requires:` lists the reference docs that type cannot omit. Lite absorbs the reference layer into
+     * `architecture.md`, and a draft may still be incomplete, so both skip. A profile that is not installed is
+     * skipped rather than treated as an empty requirement set.
+     */
+    checkProjectTypeDocs(confirmed) {
+        if (!confirmed || !isDir(PROFILES_DIR)) return;
+        const target = path.join(this.docs, "00-source", "brief.md");
+        const meta = parseFrontmatter(readText(target)) ?? new Map();
+        if (!["standard", "full"].includes(meta.get("tier"))) return;
+        const types = meta.get("project_types");
+        if (!Array.isArray(types)) return;
+        const requiredBy = new Map();
+        for (const type of sortedStrings(new Set(types))) {
+            if (!PROJECT_TYPES.has(type)) continue;
+            const profile = path.join(PROFILES_DIR, `${type}.md`);
+            if (!isFile(profile)) continue;
+            const profileMeta = parseFrontmatter(readText(profile));
+            const requires = profileMeta === null ? null : profileMeta.get("requires");
+            if (!Array.isArray(requires)) continue;
+            for (const rel of requires) {
+                if (!requiredBy.has(rel)) requiredBy.set(rel, []);
+                requiredBy.get(rel).push(type);
+            }
+        }
+        for (const rel of sortedStrings(requiredBy.keys())) {
+            const file = path.join(this.docs, rel);
+            if (isFile(file)) continue;
+            const by = requiredBy.get(rel).map((type) => `'${type}'`).join(", ");
+            this.error(file, `missing — required by project type ${by} (cpt-docs profile)`);
+        }
+    }
 
     checkBrief() {
         const target = path.join(this.docs, "00-source", "brief.md");
@@ -2330,45 +2281,6 @@ export class Verifier {
         }
     }
 
-    checkDesignSystem() {
-        const target = path.join(this.docs, "02-reference", "design-system.md");
-        if (!exists(target)) return; // a project with no rendered surface is not failed for having no record
-        const text = readText(target);
-        const record = this.designRecord(target);
-        if (record.problems.length) {
-            // An unfilled record is one finding per seed key and nothing else: neither its sections nor its tables can
-            // be judged before the seeds say what the values are (US-DSN-008 AC2).
-            for (const problem of record.problems) this.error(target, problem);
-            return;
-        }
-        const sections = docSections(text);
-        for (const heading of DESIGN_SYSTEM_SECTIONS) {
-            if (!sections.has(heading)) {
-                this.error(target, `missing required section '## ${heading}'`);
-            } else if (!sectionHasContent(sections.get(heading))) {
-                this.error(target, `section '${heading}' is empty — state the decision or write 'none — <reason>'`);
-            }
-        }
-        const present = [...sections.keys()].filter((heading) => DESIGN_SYSTEM_SECTIONS.includes(heading));
-        const expected = DESIGN_SYSTEM_SECTIONS.filter((heading) => present.includes(heading));
-        if (present.join("\n") !== expected.join("\n")) {
-            this.error(target, `sections are out of order — § 4 lists ${DESIGN_SYSTEM_SECTIONS.join(" · ")}`);
-        }
-        // The seeds are the one fact; the two files they name are derived from them and cannot drift (ADR-0018).
-        const file = record.root === null ? target : path.relative(record.root, target);
-        const stale = `design tokens are stale — run design-tokens.mjs ${file}`;
-        const state = record.state;
-        if (record.root === null || !state || state.problems.length || !state.rows.every((row) => row.current)) {
-            for (const problem of state?.problems ?? []) this.error(target, problem);
-            this.error(target, stale);
-            return;
-        }
-        // The tables are read from the DTCG file, so its shape is checked before either of them reads it (AC9).
-        if (record.dtcg === null) {
-            this.error(target, `design-tokens.json does not hold the expected tokens — run design-tokens.mjs ${file}`);
-        }
-    }
-
     checkSignoff() {
         const target = path.join(this.docs, "05-quality", "acceptance-signoff.md");
         const full = this.tier() === "full";
@@ -2588,14 +2500,12 @@ export class Verifier {
             const masked = blankSpans(text, fences);
             const pieces = [];
             const matched = new Set();
-            const designSections = [];
             let hasDelivery = false;
             let last = 0;
             for (const match of masked.matchAll(globalClone(BLOCK_RE))) {
                 matched.add(match.index);
                 const kind = match[2];
                 const section = enclosingSection(masked, match.index);
-                if (kind === DESIGN_TOKENS_BLOCK) designSections.push(section);
                 let expected = generator.render(kind, target, section);
                 if (expected === undefined) continue; // the block waits on another finding, and is left as it is
                 if (expected === null) {
@@ -2622,10 +2532,6 @@ export class Verifier {
                         + "line of its own");
                 }
             }
-            // AC8: the two blocks § 4 requires, in the two sections it names, and no third one anywhere.
-            if (designSections.length || target === path.join(this.docs, "02-reference", "design-system.md")) {
-                this.checkDesignBlocks(target, text, designSections);
-            }
             if (!stale.length) continue;
             if (fix) {
                 // Writing through a symlink would rewrite a file outside docs/ (the same reason the installer refuses
@@ -2644,33 +2550,6 @@ export class Verifier {
             }
         }
         return fixed;
-    }
-
-    /**
-     * § 4 places one `cpt:design-tokens` block in § Colors and one in § Typography. Anywhere else is drift, and a doc
-     * that is not a design record has no seeds to render a table from at all (US-DSN-008 AC8).
-     */
-    checkDesignBlocks(target, text, sections) {
-        if (target !== path.join(this.docs, "02-reference", "design-system.md")) {
-            if (sections.length) {
-                this.error(target, "'cpt:design-tokens' block outside a design record — the block belongs in "
-                    + "02-reference/design-system.md, § Colors and § Typography");
-            }
-            return;
-        }
-        // An unfilled record is one finding per seed key and nothing else (AC2); the blocks wait for the seeds.
-        if (readSeeds(text).problems.length) return;
-        for (const heading of ["Colors", "Typography"]) {
-            const count = sections.filter((section) => section === heading).length;
-            if (!count) this.error(target, `§ ${heading} has no 'cpt:design-tokens' block — § 4 requires one there`);
-            else if (count > 1) this.error(target, `§ ${heading} holds ${count} 'cpt:design-tokens' blocks — § 4 allows one`);
-        }
-        for (const section of sections) {
-            if (section === "Colors" || section === "Typography") continue;
-            this.error(target, section
-                ? `'cpt:design-tokens' block in § ${section} — § 4 allows one in § Colors and one in § Typography`
-                : "'cpt:design-tokens' block outside any section — § 4 allows one in § Colors and one in § Typography");
-        }
     }
 
     markersBalanced(target, text, fences) {
@@ -2699,6 +2578,7 @@ export class Verifier {
 
     run(fix = false) {
         const confirmed = this.checkBrief();
+        this.checkProjectTypeDocs(confirmed);
         this.checkAgentsMd(confirmed);
         this.checkStackPacks();
         const questions = this.parseQuestions();
@@ -2723,9 +2603,7 @@ export class Verifier {
         const incidents = this.collectIncidents();
         this.checkIncidents(incidents, releases);
         this.checkSignoff();
-        this.checkDesignSystem();
-        const fixed = this.syncBlocks(new Generator(stories, questions, this.epics, this.oqFile, releases,
-            this.designRecords), fix);
+        const fixed = this.syncBlocks(new Generator(stories, questions, this.epics, this.oqFile, releases), fix);
         const knownIds = new Set([
             ...questions.keys(),
             ...adrIds,
@@ -3258,7 +3136,7 @@ function reviewTier(docs, storyTexts, changed, lines, deltaFiles = []) {
         if (hits.length) reasons.push(`sensitive path: ${hits.join(", ")}`);
     }
     const flagged = storyTexts.some(storyFlagged);
-    if (flagged) reasons.push("⚠️ flag in the story");
+    if (flagged) reasons.push("safety flag in the story");
     const delta = sensitiveFiles(docs, deltaFiles).hits;
     if (delta.length) {
         reasons.push(`${listed ? "sensitive path in the delta" : "no sensitive list and the delta touches code"}: `
@@ -3268,7 +3146,7 @@ function reviewTier(docs, storyTexts, changed, lines, deltaFiles = []) {
         tier: reasons.length ? "full" : "light",
         reasons,
         inputs: `size ${size} · ${lines} changed lines ${threshold} · sensitive paths: ${sensitive} · `
-            + `⚠️ flag: ${flagged ? "yes" : "none"}`,
+            + `safety flag: ${flagged ? "yes" : "none"}`,
     };
 }
 

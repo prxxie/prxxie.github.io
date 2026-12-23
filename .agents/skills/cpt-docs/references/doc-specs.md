@@ -3,6 +3,11 @@
 Required sections for every generated doc. A section with nothing to say gets one line explaining why, not deletion.
 Sizes are guides; split a file that grows past ~400 lines.
 
+Project-type profiles in `references/profiles/<type>.md` select which reference docs a project type needs, mark
+conditional docs, and state the emphasis for that type. `verify-docs.mjs` enforces each profile's `requires:` at
+standard/full. The sections below are the shared baseline; read the profiles for every `project_types` entry in the
+brief before choosing files.
+
 ## Quality criteria
 
 Grade each doc against the criteria for its type before moving on — narrow enough that a failure says what to change.
@@ -117,11 +122,16 @@ when), errors, permissions, example. Anchors per endpoint.
 columns (name · type · null · default · description), keys and indexes, relations, retention. Note which values are
 code-managed enums (link to glossary).
 
-## 02-reference/screens/
+## 02-reference/screens.md
 
-`README.md`: screen index (route · name · roles · stories — `—` until `cpt-plan` fills it) and navigation map. One file per screen: purpose, layout
-areas, fields (name · type · validation · source), actions (label · effect · API · permission), states (loading,
-empty, error), and links to designs in `00-source/`.
+`screens.md`: an `## Inventory` table (`SCR` · `Screen` · `Path` · `Mockup` · `States` · `Stories` · `Approval` —
+stories and approval are `—`/`draft` until `cpt-plan` and `cpt-mockup` fill them) and one section per screen:
+purpose and audience role, layout areas in reading order, fields (name · type · validation · source), actions
+(label · effect · API · permission), and states (loading, empty, error, conflict — only ones the API contract can
+return). `cpt-mockup` draws one HTML page per inventoried screen under `02-reference/mockups/` from this contract
+and gates it with `mockup-check.mjs`; a story that builds the screen references its `SCR` id. In the lite tier the
+same `screens.md` is written under `02-reference/` from the overview/story contracts (cite the source line per
+screen) so the gate can parse it.
 
 ## 02-reference/cli.md
 

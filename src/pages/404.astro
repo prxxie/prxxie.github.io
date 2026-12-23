@@ -3,6 +3,38 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout title="Page not found" description="Page not found.">
-  <h1>Page not found</h1>
-  <p>The page you are looking for does not exist. <a href="/">Go to the home page</a>.</p>
+  <section class="not-found">
+    <p class="kicker">error</p>
+    <p class="code" aria-hidden="true">404</p>
+    <h1>Page not found</h1>
+    <p class="not-found-text">
+      The page you are looking for does not exist. <a href="/">Go to the home page</a>.
+    </p>
+    <a class="btn btn-fill" href="/">Go to the home page <span aria-hidden="true">→</span></a>
+  </section>
 </BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    padding-block: var(--space-6);
+  }
+
+  .code {
+    margin: 0;
+    font-family: var(--f-mono);
+    font-size: var(--fs-7);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    color: var(--accent-text);
+  }
+
+  .not-found-text {
+    max-width: 48ch;
+    margin: 0 0 var(--space-3);
+    color: var(--muted);
+  }
+</style>

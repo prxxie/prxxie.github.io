@@ -2,18 +2,30 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
+import { profile } from "../../data/profile";
 import { sortProjects } from "../../lib/projects";
 
 const projects = sortProjects(await getCollection("projects"));
 ---
 
 <BaseLayout title="Projects" description="Personal projects by Pham Thanh Chung">
-  <h1>Projects</h1>
+  <header class="page-head">
+    <p class="kicker">work</p>
+    <h1>Projects</h1>
+    <p class="lead">Personal projects by Pham Thanh Chung.</p>
+  </header>
+
   {
     projects.length === 0 ? (
-      <p class="empty">Projects are on the way.</p>
+      <div class="empty-state">
+        <span class="empty-mark" aria-hidden="true">// 00</span>
+        <p>Projects are on the way.</p>
+        <a class="btn btn-ghost" href={profile.githubUrl}>
+          See code on GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </div>
     ) : (
-      <ul class="card-list">
+      <ul class="card-grid">
         {projects.map((project) => (
           <li>
             <ProjectCard project={project} />
@@ -23,41 +35,3 @@ const projects = sortProjects(await getCollection("projects"));
     )
   }
 </BaseLayout>
-
-<style>
-  .card-list {
-    list-style: none;
-    padding-inline-start: 0;
-  }
-
-  .card-list > li {
-    margin-block-start: var(--space-6);
-  }
-
-  .empty {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-2);
-    font-family: var(--f-mono);
-    font-size: var(--fs-2);
-    padding: var(--space-6);
-  }
-
-  @media (min-width: 40rem) {
-    .card-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-5);
-    }
-
-    .card-list > li {
-      margin-block-start: 0;
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .card-list {
-      grid-template-columns: 1fr 1fr 1fr;
-    }
-  }
-</style>

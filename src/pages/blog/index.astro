@@ -13,56 +13,98 @@ const posts = sortPosts(
   title="Blog"
   description="Posts by Pham Thanh Chung on backend architecture and engineering"
 >
-  <h1>Blog</h1>
+  <header class="page-head">
+    <p class="kicker">journal</p>
+    <h1>Blog</h1>
+    <p class="lead">Posts by Pham Thanh Chung on backend architecture and engineering.</p>
+  </header>
+
   {
     posts.length === 0 ? (
-      <p>No posts yet.</p>
+      <div class="empty-state">
+        <span class="empty-mark" aria-hidden="true">// empty</span>
+        <p>No posts yet.</p>
+      </div>
     ) : (
-      <ul class="post-list">
-        {posts.map((post) => (
-          <li>
-            <h2>
-              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-            </h2>
-            <p class="meta">
-              <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>
-                {formatDate(post.data.pubDate)}
-              </time>
-              {post.data.tags.length > 0 && (
-                <>
-                  {" · "}
-                  {post.data.tags.map((tag, i) => (
-                    <>
-                      {i > 0 && ", "}
-                      <a href={`/blog/tags/${tag}/`}>{tag}</a>
-                    </>
+      <>
+        <p class="post-count">
+          {posts.length} {posts.length === 1 ? "post" : "posts"}
+        </p>
+        <ol class="post-rows">
+          {posts.map((post, index) => (
+            <li class="post-row">
+              <span class="post-index" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div class="post-body">
+                <h2>
+                  <a href={`/blog/${post.id}/`}>
+                    {post.data.title} <span class="arrow" aria-hidden="true">↗</span>
+                  </a>
+                </h2>
+                <p class="post-desc">{post.data.description}</p>
+                <p class="post-meta">
+                  <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>
+                    {formatDate(post.data.pubDate)}
+                  </time>
+                  {post.data.tags.map((tag) => (
+                    <a class="chip" href={`/blog/tags/${tag}/`}>
+                      {tag}
+                    </a>
                   ))}
-                </>
-              )}
-            </p>
-            <p>{post.data.description}</p>
-          </li>
-        ))}
-      </ul>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </>
     )
   }
 </BaseLayout>
 
 <style>
-  .post-list {
-    list-style: none;
-    padding-inline-start: 0;
-  }
-
-  .post-list li {
-    border-block-start: 1px solid var(--line);
-    margin-block-start: var(--space-6);
-    padding-block-start: var(--space-6);
-  }
-
-  .meta {
-    color: var(--muted);
+  .post-count {
+    margin-block: 0 var(--space-4);
     font-family: var(--f-mono);
     font-size: var(--fs-2);
+    color: var(--muted);
+  }
+
+  .post-body h2 {
+    margin: 0;
+    font-size: var(--fs-4);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .post-body h2 a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .post-body h2 a:hover {
+    color: var(--accent-text);
+  }
+
+  .post-body h2 .arrow {
+    display: inline-block;
+    color: var(--accent-text);
+    transition: transform var(--dur-1) ease-out;
+  }
+
+  .post-row:hover .arrow {
+    transform: translate(2px, -2px);
+  }
+
+  @media (min-width: 40rem) {
+    .post-body h2 {
+      font-size: var(--fs-5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-body h2 .arrow {
+      transition: none;
+    }
   }
 </style>

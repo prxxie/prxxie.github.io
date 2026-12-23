@@ -13,62 +13,124 @@ const latest = latestPosts(
   3,
 );
 const featured = featuredProjects(await getCollection("projects"), 3);
+const toolbelt = profile.skills.flatMap((group) => group.items);
 ---
 
 <BaseLayout title={null} description={description}>
   <section class="hero" aria-label="Introduction">
-    <div class="hero-main">
-      <h1 class="home-name">{profile.name}</h1>
-      <p class="home-title">{profile.title}</p>
-      <p class="summary">{profile.summary}</p>
-      <p class="hero-facts">12+ years · {profile.location}</p>
-      <p class="hero-cta">
-        <a class="cta-fill" href={`mailto:${profile.email}`}>Email me</a>
-        <a href="/about/">More about me</a>
-      </p>
+    <div class="hero-copy">
+      <p class="kicker">technical lead · backend architect</p>
+      <h1 class="hero-name">
+        <span class="hero-name-line">Pham Thanh</span>
+        <span class="hero-name-line hero-name-accent">Chung</span>
+      </h1>
+      <p class="hero-summary">{profile.summary}</p>
+      <div class="hero-actions">
+        <a class="btn btn-fill" href={`mailto:${profile.email}`}>
+          Email me <span aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn-ghost" href="/about/">More about me</a>
+        <a class="hero-link" href={profile.githubUrl}>
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
-    <div class="ledger">
-      <h2 class="ledger-title">Core stacks</h2>
-      <ul aria-label="Core stacks">
-        <li><span class="dot" aria-hidden="true"></span><strong>node</strong> operational</li>
-        <li><span class="dot" aria-hidden="true"></span><strong>kafka</strong> streaming</li>
-        <li><span class="dot" aria-hidden="true"></span><strong>k8s · aws</strong> in production</li>
+    <aside class="hero-panel" aria-label="Core stacks">
+      <div class="panel-head">
+        <span class="panel-title">core stacks</span>
+        <span class="panel-meta">12+ years</span>
+      </div>
+      <ul class="ledger">
+        <li>
+          <span class="pulse" aria-hidden="true"></span>
+          <span class="ledger-key">node</span>
+          <span class="ledger-val">operational</span>
+        </li>
+        <li>
+          <span class="pulse" aria-hidden="true"></span>
+          <span class="ledger-key">kafka</span>
+          <span class="ledger-val">streaming</span>
+        </li>
+        <li>
+          <span class="pulse" aria-hidden="true"></span>
+          <span class="ledger-key">k8s · aws</span>
+          <span class="ledger-val">in production</span>
+        </li>
       </ul>
-    </div>
+      <div class="panel-foot">
+        <span>{profile.location}</span>
+        <span>{profile.email}</span>
+      </div>
+    </aside>
   </section>
+
+  <section class="stack-strip" aria-label="Core technologies">
+    <p class="kicker">toolbelt</p>
+    <ul class="stack-list">
+      {
+        toolbelt.map((item) => (
+          <li>{item}</li>
+        ))
+      }
+    </ul>
+  </section>
+
   {
     latest.length > 0 && (
-      <section aria-label="Latest posts" class="latest">
+      <section class="home-section" aria-labelledby="latest-posts">
         <div class="section-head">
-          <h2>Latest posts</h2>
-          <a href="/blog/">All posts</a>
+          <div class="section-title">
+            <p class="kicker">01 — writing</p>
+            <h2 id="latest-posts">Latest posts</h2>
+          </div>
+          <a class="section-link" href="/blog/">
+            All posts <span aria-hidden="true">→</span>
+          </a>
         </div>
-        <ul class="post-list">
-          {latest.map((post) => (
-            <li>
-              <h3>
-                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-              </h3>
-              <p class="meta">
-                <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>
-                  {formatDate(post.data.pubDate)}
-                </time>
-              </p>
-              <p>{post.data.description}</p>
+        <ol class="post-rows">
+          {latest.map((post, index) => (
+            <li class="post-row">
+              <span class="post-index" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div class="post-body">
+                <h3>
+                  <a href={`/blog/${post.id}/`}>
+                    {post.data.title} <span class="arrow" aria-hidden="true">↗</span>
+                  </a>
+                </h3>
+                <p class="post-desc">{post.data.description}</p>
+                <p class="post-meta">
+                  <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>
+                    {formatDate(post.data.pubDate)}
+                  </time>
+                  {post.data.tags.map((tag) => (
+                    <a class="chip" href={`/blog/tags/${tag}/`}>
+                      {tag}
+                    </a>
+                  ))}
+                </p>
+              </div>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
     )
   }
+
   {
     featured.length > 0 && (
-      <section aria-label="Featured projects" class="latest">
+      <section class="home-section" aria-labelledby="featured-projects">
         <div class="section-head">
-          <h2>Featured projects</h2>
-          <a href="/projects/">All projects</a>
+          <div class="section-title">
+            <p class="kicker">02 — work</p>
+            <h2 id="featured-projects">Featured projects</h2>
+          </div>
+          <a class="section-link" href="/projects/">
+            All projects <span aria-hidden="true">→</span>
+          </a>
         </div>
-        <ul class="card-list">
+        <ul class="card-grid">
           {featured.map((project) => (
             <li>
               <ProjectCard project={project} heading="h3" />
@@ -84,159 +146,191 @@ const featured = featuredProjects(await getCollection("projects"), 3);
   .hero {
     display: grid;
     gap: var(--space-6);
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-2);
-    padding: var(--space-6);
+    align-items: end;
+    padding-block: var(--space-2) var(--space-7);
   }
 
-  .home-name {
+  .hero-copy {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  .hero-name {
+    margin: 0;
     font-size: var(--fs-7);
-    margin-block-start: 0;
+    line-height: 0.92;
+    letter-spacing: -0.045em;
   }
 
-  .home-title {
+  .hero-name-line {
+    display: block;
+  }
+
+  .hero-name-accent {
     color: var(--accent-text);
-    font-size: var(--fs-4);
-    font-weight: 700;
   }
 
-  .summary {
-    max-width: var(--measure);
-  }
-
-  .hero-facts {
-    font-family: var(--f-mono);
-    font-size: var(--fs-2);
+  .hero-summary {
+    max-width: 56ch;
+    margin: 0;
     color: var(--muted);
+    font-size: var(--fs-3);
+    line-height: 1.55;
   }
 
-  .hero-cta {
+  .hero-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-4);
-    margin-block-start: var(--space-5);
+    gap: var(--space-3);
+    margin-top: var(--space-2);
   }
 
-  .cta-fill {
-    background: var(--accent-fill);
-    color: var(--accent-fg);
-    border: 1px solid var(--edge);
-    border-radius: var(--radius-1);
-    padding: var(--space-2) var(--space-4);
-    font-weight: 700;
+  .hero-link {
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--edge);
+    font-family: var(--f-mono);
+    font-size: var(--fs-2);
+    color: var(--fg);
     text-decoration: none;
   }
 
-  .cta-fill:hover {
-    background: var(--accent-soft);
+  .hero-link:hover {
+    color: var(--accent-text);
+    border-color: var(--accent-text);
+  }
+
+  .hero-panel {
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-5);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-2);
+  }
+
+  .hero-panel::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    block-size: 2px;
+    background: var(--accent-text);
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--f-mono);
+    font-size: var(--fs-2);
+  }
+
+  .panel-title {
     color: var(--fg);
   }
 
+  .panel-meta {
+    color: var(--muted);
+  }
+
   .ledger {
-    align-self: start;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-2);
-    padding: var(--space-5);
-    font-family: var(--f-mono);
-    font-size: var(--fs-2);
-  }
-
-  .ledger-title {
-    font-size: var(--fs-3);
-    margin-block: 0 var(--space-4);
-  }
-
-  .ledger ul {
     display: grid;
-    gap: var(--space-3);
-    list-style: none;
     margin: 0;
-    padding: 0;
+    padding: var(--space-2) 0;
+    list-style: none;
   }
 
   .ledger li {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-3);
-  }
-
-  .ledger .dot {
-    flex: none;
-    inline-size: var(--space-2);
-    block-size: var(--space-2);
-    border-radius: var(--radius-3);
-    background: var(--accent-fill);
-  }
-
-  .ledger strong {
-    color: var(--accent-text);
-  }
-
-  .latest {
-    margin-block-start: var(--space-8);
-    border-block-start: 1px solid var(--line);
-    padding-block-start: var(--space-5);
-  }
-
-  .section-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3) var(--space-5);
-  }
-
-  .section-head h2 {
-    margin-block-start: 0;
-  }
-
-  .post-list {
-    list-style: none;
-    padding-inline-start: 0;
-  }
-
-  .post-list li {
-    margin-block-start: var(--space-6);
-  }
-
-  .meta {
-    color: var(--muted);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--line);
     font-family: var(--f-mono);
     font-size: var(--fs-2);
   }
 
-  .card-list {
-    list-style: none;
-    padding-inline-start: 0;
+  .ledger li:last-child {
+    border-bottom: 0;
   }
 
-  .card-list li {
-    margin-block-start: var(--space-6);
+  .ledger-key {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .ledger-val {
+    color: var(--muted);
+  }
+
+  .panel-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    font-family: var(--f-mono);
+    font-size: var(--fs-2);
+    color: var(--muted);
+  }
+
+  .stack-strip {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    border-block: 1px solid var(--line);
+  }
+
+  .stack-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--f-mono);
+    font-size: var(--fs-2);
+    color: var(--muted);
+  }
+
+  .stack-list li {
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-1);
+  }
+
+  .home-section {
+    margin-top: var(--space-8);
   }
 
   @media (min-width: 40rem) {
-    .card-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-5);
+    .hero-summary {
+      font-size: var(--fs-4);
+      line-height: 1.5;
     }
 
-    .card-list li {
-      margin-block-start: 0;
+    .hero-panel {
+      padding: var(--space-6);
     }
   }
 
   @media (min-width: 64rem) {
     .hero {
-      grid-template-columns: 3fr 2fr;
-      padding: var(--space-7);
+      grid-template-columns: minmax(0, 1.45fr) minmax(20rem, 0.75fr);
+      gap: var(--space-8);
+      padding-block: var(--space-5) var(--space-8);
     }
 
-    .card-list {
-      grid-template-columns: 1fr 1fr 1fr;
+    .hero-panel {
+      padding: var(--space-5);
     }
   }
 </style>

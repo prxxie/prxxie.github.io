@@ -20,41 +20,76 @@ const { tag, posts } = Astro.props as { tag: string; posts: CollectionEntry<"blo
 ---
 
 <BaseLayout title={`Posts tagged “${tag}”`} description={`Posts about ${tag} by Pham Thanh Chung`}>
-  <h1>Posts tagged “{tag}”</h1>
-  <ul class="post-list">
+  <header class="page-head">
+    <p class="kicker">tag</p>
+    <h1>Posts tagged “{tag}”</h1>
+    <p class="lead">
+      {posts.length} {posts.length === 1 ? "post" : "posts"} · <a href="/blog/">All posts</a>
+    </p>
+  </header>
+
+  <ol class="post-rows">
     {
-      posts.map((post) => (
-        <li>
-          <h2>
-            <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-          </h2>
-          <p class="meta">
-            <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>
-              {formatDate(post.data.pubDate)}
-            </time>
-          </p>
-          <p>{post.data.description}</p>
+      posts.map((post, index) => (
+        <li class="post-row">
+          <span class="post-index" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <div class="post-body">
+            <h2>
+              <a href={`/blog/${post.id}/`}>
+                {post.data.title} <span class="arrow" aria-hidden="true">↗</span>
+              </a>
+            </h2>
+            <p class="post-desc">{post.data.description}</p>
+            <p class="post-meta">
+              <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>
+                {formatDate(post.data.pubDate)}
+              </time>
+            </p>
+          </div>
         </li>
       ))
     }
-  </ul>
+  </ol>
 </BaseLayout>
 
 <style>
-  .post-list {
-    list-style: none;
-    padding-inline-start: 0;
+  .post-body h2 {
+    margin: 0;
+    font-size: var(--fs-4);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
   }
 
-  .post-list li {
-    border-block-start: 1px solid var(--line);
-    margin-block-start: var(--space-6);
-    padding-block-start: var(--space-6);
+  .post-body h2 a {
+    color: var(--fg);
+    text-decoration: none;
   }
 
-  .meta {
-    color: var(--muted);
-    font-family: var(--f-mono);
-    font-size: var(--fs-2);
+  .post-body h2 a:hover {
+    color: var(--accent-text);
+  }
+
+  .post-body h2 .arrow {
+    display: inline-block;
+    color: var(--accent-text);
+    transition: transform var(--dur-1) ease-out;
+  }
+
+  .post-row:hover .arrow {
+    transform: translate(2px, -2px);
+  }
+
+  @media (min-width: 40rem) {
+    .post-body h2 {
+      font-size: var(--fs-5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-body h2 .arrow {
+      transition: none;
+    }
   }
 </style>

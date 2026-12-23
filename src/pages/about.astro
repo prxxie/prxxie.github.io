@@ -3,135 +3,301 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { profile } from "../data/profile";
 
 const description = `${profile.summary.split(". ")[0]}.`;
+const githubLabel = profile.githubUrl.replace(/^https?:\/\//, "");
 ---
 
 <BaseLayout title="About" description={description}>
-  <h1>About</h1>
-  <p class="lead">{profile.title} — {profile.location}</p>
+  <header class="page-head">
+    <p class="kicker">profile</p>
+    <h1>About</h1>
+    <p class="lead">{profile.title} — {profile.location}</p>
+  </header>
 
-  <div class="about-flow">
-  <section aria-label="Summary" class="area-summary">
-    <h2>Summary</h2>
-    <p class="summary">{profile.summary}</p>
-  </section>
+  <div class="about-layout">
+    <nav class="about-nav" aria-label="On this page">
+      <p class="kicker">on this page</p>
+      <ul>
+        <li><a href="#summary">Summary</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#certifications">Certifications</a></li>
+        <li><a href="#languages">Languages</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
 
-  <section aria-label="Skills" class="area-skills">
-    <h2>Skills</h2>
-    {
-      profile.skills.map((group) => (
-        <div class="skill-group">
-          <h3>{group.group}</h3>
-          <ul>
-            {group.items.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
+    <div class="about-content">
+      <section id="summary" class="about-section" aria-labelledby="summary-title">
+        <div class="section-title">
+          <span class="index" aria-hidden="true">01</span>
+          <h2 id="summary-title">Summary</h2>
         </div>
-      ))
-    }
-  </section>
+        <p class="summary">{profile.summary}</p>
+      </section>
 
-  <section aria-label="Certifications" class="area-certifications">
-    <h2>Certifications</h2>
-    <ul>
-      {
-        profile.certifications.map((cert) => (
+      <section id="skills" class="about-section" aria-labelledby="skills-title">
+        <div class="section-title">
+          <span class="index" aria-hidden="true">02</span>
+          <h2 id="skills-title">Skills</h2>
+        </div>
+        <div class="skills-grid">
+          {
+            profile.skills.map((group, index) => (
+              <div class="skill-group">
+                <h3>
+                  <span class="index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  {group.group}
+                </h3>
+                <ul>
+                  {group.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <div class="about-pair">
+        <section id="certifications" class="about-section" aria-labelledby="certifications-title">
+          <div class="section-title">
+            <span class="index" aria-hidden="true">03</span>
+            <h2 id="certifications-title">Certifications</h2>
+          </div>
+          <ul class="detail-list">
+            {
+              profile.certifications.map((cert) => (
+                <li>
+                  <span>{cert.name}</span>
+                  <span class="detail-meta">{cert.year}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section id="languages" class="about-section" aria-labelledby="languages-title">
+          <div class="section-title">
+            <span class="index" aria-hidden="true">04</span>
+            <h2 id="languages-title">Languages</h2>
+          </div>
+          <ul class="detail-list">
+            {
+              profile.languages.map((language) => (
+                <li>
+                  <span>{language.name}</span>
+                  <span class="detail-meta">{language.level}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+
+      <section id="contact" class="about-section about-contact" aria-labelledby="contact-title">
+        <div class="section-title">
+          <span class="index" aria-hidden="true">05</span>
+          <h2 id="contact-title">Contact</h2>
+        </div>
+        <p class="contact-location">{profile.location}</p>
+        <ul class="contact-links">
           <li>
-            {cert.name} ({cert.year})
+            <a href={`mailto:${profile.email}`}>
+              {profile.email} <span aria-hidden="true">→</span>
+            </a>
           </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section aria-label="Languages" class="area-languages">
-    <h2>Languages</h2>
-    <ul>
-      {
-        profile.languages.map((language) => (
           <li>
-            {language.name} — {language.level}
+            <a href={profile.githubUrl}>
+              {githubLabel} <span aria-hidden="true">↗</span>
+            </a>
           </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section aria-label="Contact" class="area-contact">
-    <h2>Contact</h2>
-    <p>{profile.location}</p>
-    <ul>
-      <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
-      <li><a href={profile.githubUrl}>{profile.githubUrl}</a></li>
-    </ul>
-  </section>
+        </ul>
+      </section>
+    </div>
   </div>
 </BaseLayout>
 
 <style>
-  .lead {
+  .about-layout {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .about-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--f-mono);
+    font-size: var(--fs-2);
+  }
+
+  .about-nav a {
     color: var(--muted);
-    font-size: var(--fs-4);
+    text-decoration: none;
+  }
+
+  .about-nav a:hover {
+    color: var(--accent-text);
+  }
+
+  .about-content {
+    display: grid;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .about-section {
+    scroll-margin-top: 6rem;
+  }
+
+  .about-section .section-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .about-section .section-title h2 {
+    margin: 0;
   }
 
   .summary {
-    max-width: var(--measure);
+    max-width: 62ch;
+    margin: 0;
+    font-size: var(--fs-4);
+    line-height: 1.5;
   }
 
-  .about-flow {
+  .skills-grid {
+    display: grid;
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+
+  .skill-group h3 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-3);
+    font-family: var(--f-body);
+    font-size: var(--fs-3);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .skill-group ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .skill-group li {
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-1);
+    font-family: var(--f-mono);
+    font-size: var(--fs-2);
+    color: var(--muted);
+  }
+
+  .about-pair {
     display: grid;
     gap: var(--space-8);
-    margin-block-start: var(--space-8);
   }
 
-  .about-flow section {
-    margin-block-start: 0;
+  .detail-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
   }
 
-  .area-skills {
+  .detail-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .detail-meta {
+    font-family: var(--f-mono);
+    font-size: var(--fs-2);
+    color: var(--muted);
+  }
+
+  .about-contact {
+    padding: var(--space-5);
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: var(--radius-2);
-    padding: var(--space-5);
   }
 
-  .area-skills h2 {
-    margin-block-start: 0;
+  .contact-location {
+    margin: 0 0 var(--space-4);
+    font-family: var(--f-mono);
+    font-size: var(--fs-2);
+    color: var(--muted);
   }
 
-  .skill-group {
-    margin-block-start: var(--space-4);
+  .contact-links {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-4);
+    font-weight: 600;
+    color: var(--fg);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-links a:hover {
+    color: var(--accent-text);
+    border-color: var(--accent-text);
+  }
+
+  @media (min-width: 40rem) {
+    .skills-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   @media (min-width: 64rem) {
-    .about-flow {
-      grid-template-columns: 7fr 5fr;
-      grid-template-areas:
-        "summary skills"
-        "certifications languages"
-        "contact contact";
-      column-gap: var(--space-7);
+    .about-layout {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      gap: var(--space-7);
+      align-items: start;
     }
 
-    .area-summary {
-      grid-area: summary;
+    .about-nav {
+      position: sticky;
+      top: 6rem;
     }
 
-    .area-skills {
-      grid-area: skills;
+    .about-nav ul {
+      flex-direction: column;
     }
 
-    .area-certifications {
-      grid-area: certifications;
+    .about-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-7);
     }
-
-    .area-languages {
-      grid-area: languages;
-    }
-
-    .area-contact {
-      grid-area: contact;
-    }
-
   }
 </style>

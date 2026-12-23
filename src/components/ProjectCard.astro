@@ -11,61 +11,132 @@ const Heading = heading;
 ---
 
 <article id={project.id} class="card">
+  <div class="card-top">
+    <span class="card-mark" aria-hidden="true">project</span>
+    <span class="card-arrow" aria-hidden="true">↗</span>
+  </div>
   <Heading>{project.data.name}</Heading>
-  <p>{project.data.description}</p>
+  <p class="card-desc">{project.data.description}</p>
   <ul class="stack">
     {project.data.stack.map((item) => (
       <li>{item}</li>
     ))}
   </ul>
-  <p>
+  <div class="card-links">
     <a href={project.data.liveUrl}>
-      Live<span class="visually-hidden">: {project.data.name}</span>
-    </a>{" "}
-    ·{" "}
-    <a href={project.data.repoUrl}>
-      Code<span class="visually-hidden">: {project.data.name}</span>
+      Live demo<span class="visually-hidden">: {project.data.name}</span>
     </a>
-  </p>
+    <a href={project.data.repoUrl}>
+      View repo<span class="visually-hidden">: {project.data.name}</span>
+    </a>
+  </div>
 </article>
 
 <style>
   .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    height: 100%;
+    padding: var(--space-5);
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: var(--radius-2);
-    padding: var(--space-6);
+    transition:
+      border-color var(--dur-1) ease-out,
+      background var(--dur-1) ease-out;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset-inline: var(--space-5);
+    top: 0;
+    block-size: 2px;
+    background: var(--accent-text);
+    opacity: 0;
+    transition: opacity var(--dur-1) ease-out;
   }
 
   .card:hover {
     border-color: var(--edge);
   }
 
+  .card:hover::before {
+    opacity: 1;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--f-mono);
+    font-size: var(--fs-2);
+    color: var(--muted);
+  }
+
+  .card-arrow {
+    color: var(--accent-text);
+  }
+
+  .card h2,
+  .card h3 {
+    margin: 0;
+  }
+
+  .card-desc {
+    margin: 0;
+    color: var(--muted);
+  }
+
   .stack {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+    margin: 0;
+    padding: 0;
     list-style: none;
-    padding-inline-start: 0;
   }
 
   .stack li {
-    border: 1px solid var(--edge);
-    border-radius: var(--radius-3);
-    color: var(--accent-text);
+    padding: 1px var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-1);
+    font-family: var(--f-mono);
     font-size: var(--fs-2);
-    padding: var(--space-1) var(--space-3);
+    color: var(--accent-text);
   }
 
-  .card p:last-of-type {
+  .card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: auto;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
     font-family: var(--f-mono);
     font-size: var(--fs-2);
   }
 
-  .visually-hidden {
-    clip-path: inset(50%);
-    overflow: hidden;
-    position: absolute;
-    white-space: nowrap;
+  .card-links a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .card-links a::after {
+    content: " ↗";
+    color: var(--accent-text);
+  }
+
+  .card-links a:hover {
+    color: var(--accent-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .card::before {
+      transition: none;
+    }
   }
 </style>

@@ -1,67 +1,70 @@
-/* generated from seeds 0f3ea1550ca0 — do not edit; run node .agents/scripts/design-tokens.mjs <design-system.md> */
+/* signal-grid direction, 2026-12-22 — tokens are maintained by hand while the
+   design generator is out of the kit; scripts/derive-tokens.mjs reads this file.
+   Base (:root) is the dark mode; the media block carries the light mode. */
 :root {
-  --accent: #894833;
-  --accent-fg: #2c2b29;
-  --accent-fill: #d97757;
-  --accent-soft: #fff0eb;
-  --accent-text: #894833;
-  --bg: #fff8f0;
-  --danger: #7b5146;
-  --edge: #8f8b88;
-  --fg: #393836;
-  --focus: #d37152;
-  --line: #d7d4d1;
-  --muted: #5f5d5a;
-  --panel: #fff5eb;
-  --success: #526440;
-  --warning: #705935;
-  --fs-1: 11.52px;
-  --fs-2: 14.4px;
-  --fs-3: 18px;
-  --fs-4: 22.5px;
-  --fs-5: 28.13px;
-  --fs-6: 35.16px;
-  --fs-7: 43.95px;
-  --space-1: 5px;
-  --space-2: 10px;
-  --space-3: 15px;
-  --space-4: 20px;
-  --space-5: 30px;
-  --space-6: 40px;
-  --space-7: 60px;
-  --space-8: 80px;
-  --container: 1500px;
-  --measure: 75ch;
-  --radius-1: 12px;
-  --radius-2: 18px;
-  --radius-3: 30px;
+  --accent: #c9f45a;
+  --accent-fg: #0c1206;
+  --accent-fill: #c9f45a;
+  --accent-soft: #1b2416;
+  --accent-text: #c9f45a;
+  --bg: #0b0e0c;
+  --danger: #ff9b8a;
+  --edge: #7b857a;
+  --fg: #eef0e4;
+  --focus: #c9f45a;
+  --line: #262d27;
+  --muted: #a4ab9c;
+  --panel: #131814;
+  --success: #a8e06a;
+  --warning: #f0cc6a;
+  --fs-1: 12px;
+  --fs-2: 14px;
+  --fs-3: 17px;
+  --fs-4: 20px;
+  --fs-5: 28px;
+  --fs-6: 40px;
+  --fs-7: clamp(44px, 11vw, 108px);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --container: 1280px;
+  --measure: 68ch;
+  --radius-1: 2px;
+  --radius-2: 6px;
+  --radius-3: 999px;
   --shadow-1: none;
   --shadow-2: none;
   --shadow-3: none;
-  --dur-1: 200ms;
-  --dur-2: 300ms;
-  --dur-3: 400ms;
-  --f-display: "Playfair Display", serif;
+  --dur-1: 160ms;
+  --dur-2: 260ms;
+  --dur-3: 600ms;
+  --f-display: "IBM Plex Sans", sans-serif;
   --f-body: "IBM Plex Sans", sans-serif;
   --f-mono: "JetBrains Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: light) {
   :root {
-    --accent: #fdb29a;
-    --accent-fg: #20180e;
-    --accent-fill: #e2805f;
-    --accent-soft: #3e261e;
-    --accent-text: #fdb29a;
-    --bg: #20180e;
-    --danger: #ebbaad;
-    --edge: #777471;
-    --fg: #f8f6f5;
-    --focus: #ce6d4d;
-    --line: #575452;
-    --muted: #c9c7c4;
-    --panel: #292119;
-    --success: #bbd0a7;
-    --warning: #ddc39c;
+    --accent: #375700;
+    --accent-fg: #0d1204;
+    --accent-fill: #c3ef3f;
+    --accent-soft: #e4f2bd;
+    --accent-text: #375700;
+    --bg: #f2f0e6;
+    --danger: #963527;
+    --edge: #6f776c;
+    --fg: #121611;
+    --focus: #375700;
+    --line: #d2cfc0;
+    --muted: #545b52;
+    --panel: #fbfaf2;
+    --success: #2f5a18;
+    --warning: #6b4e00;
   }
 }

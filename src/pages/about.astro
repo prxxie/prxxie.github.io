@@ -4,6 +4,7 @@ import { profile } from "../data/profile";
 
 const description = `${profile.summary.split(". ")[0]}.`;
 const githubLabel = profile.githubUrl.replace(/^https?:\/\//, "");
+const linkedinLabel = profile.linkedinUrl.replace(/^https?:\/\/(www\.)?/, "");
 ---
 
 <BaseLayout title="About" description={description}>
@@ -109,6 +110,11 @@ const githubLabel = profile.githubUrl.replace(/^https?:\/\//, "");
           <li>
             <a href={profile.githubUrl}>
               {githubLabel} <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={profile.linkedinUrl}>
+              {linkedinLabel} <span aria-hidden="true">↗</span>
             </a>
           </li>
         </ul>

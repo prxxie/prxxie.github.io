@@ -38,7 +38,7 @@ published (NFR-06). First story on the owner's priority list after foundation.
 | AC2 | `formatPeriod(start, end)` in `src/lib/dates.ts` | Called with `("2021-04", null)` and `("2019-09", "2021-04")` | Returns `Apr 2021 – Present` and `Sep 2019 – Apr 2021` | [x] |
 | AC3 | `sortExperience(entries)` in `src/lib/profile.ts` | Called with entries in any order | Returns them by `start` descending | [x] |
 | AC4 | The built `/about/` page | Its HTML is read | Sections appear in this order with these headings: Summary, Skills (4 groups as in the CV), Experience (4 employers newest first, each with period, role and its work projects with highlights), Education, Certifications, Languages, Contact | [x] |
-| AC5 | The built `/about/` page | The Contact section is read | It links `mailto:it.chungpt1291@gmail.com` and `https://github.com/prxxie` | [x] |
+| AC5 | The built `/about/` page | The Contact section is read | It links `mailto:it.chungpt1291@gmail.com`, `https://github.com/prxxie` and `https://www.linkedin.com/in/prxxie` | [x] |
 | AC6 | The whole `dist/` | `grep -rE "989 ?617 ?744" dist/` runs | It prints nothing | [x] |
 | AC7 | `src/lib/nav.ts` | Any page is built | The header nav shows Home, About; on `/about/` the About link has `aria-current="page"` | [x] |
 

@@ -55,6 +55,12 @@ describe("profile.certifications (CR-2026-12-13)", () => {
   });
 });
 
+describe("profile.linkedinUrl", () => {
+  it("points at the owner's LinkedIn profile", () => {
+    expect(profile.linkedinUrl).toBe("https://www.linkedin.com/in/prxxie");
+  });
+});
+
 describe("sortExperience (AC3)", () => {
   it("returns entries by start descending regardless of input order", () => {
     const shuffled = [

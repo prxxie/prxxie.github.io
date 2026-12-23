@@ -46,7 +46,7 @@ consulting clients, and technical readers, and that collects his personal projec
 - Blog: Markdown posts, tags, RSS feed
 - Personal projects index: one card per project (description, stack, live link, repo link); each project deployed
   separately on Cloudflare
-- Contact: `mailto:it.chungpt1291@gmail.com` and `https://github.com/prxxie` [user]. LinkedIn not shown [user]
+- Contact: `mailto:it.chungpt1291@gmail.com`, `https://github.com/prxxie` and `https://www.linkedin.com/in/prxxie` [user, 2026-12-23]
 - Delivery priority: Home + About + experience timeline first, then blog and projects [user]
 
 **Out of scope (first release)**

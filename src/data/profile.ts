@@ -25,6 +25,7 @@ export interface Profile {
   location: string;
   email: string;
   githubUrl: string;
+  linkedinUrl: string;
   skills: { group: string; items: string[] }[];
   experience: ExperienceEntry[];
   education: { school: string; degree: string; start: string; end: string };
@@ -40,6 +41,7 @@ export const profile: Profile = {
   location: "Ha Noi, Vietnam",
   email: "it.chungpt1291@gmail.com",
   githubUrl: "https://github.com/prxxie",
+  linkedinUrl: "https://www.linkedin.com/in/prxxie",
   skills: [
     {
       group: "Languages & Frameworks",

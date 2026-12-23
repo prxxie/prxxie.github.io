@@ -151,6 +151,7 @@ field below required unless marked optional.
 | `location` | string | "Ha Noi, Vietnam" (CV p1) | `pnpm check` |
 | `email` | string | `it.chungpt1291@gmail.com` [user] | `pnpm check` |
 | `githubUrl` | string | `https://github.com/prxxie` [user] | `pnpm check` |
+| `linkedinUrl` | string | `https://www.linkedin.com/in/prxxie` [user, 2026-12-23] | `pnpm check` |
 | `skills` | `{ group, items[] }[]` | 4 groups: Languages & Frameworks; Database & Storage; Architecture & Messaging; Infrastructure & DevOps (CV p1) | `pnpm check` |
 | `experience` | `{ company, role, start, end, projects[] }[]` | 4 employers, newest first; `start`/`end` as `YYYY-MM`, `end: null` = present (CV p1-2) | `tests/unit/profile.test.ts` (order, dates) |
 | `experience[].projects` | `{ name, context, highlights[] }[]` | SK Cloudz MCMP, OMSS, iProfile, ITSM (Enel), Kireilign, TVOD2 (CV p2) | `pnpm check` |

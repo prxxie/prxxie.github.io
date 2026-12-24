@@ -14,9 +14,9 @@ and hosts.
 <!-- cpt:stats -->
 | Stories | Done | In progress | Ready | Blocked | Draft | Closed |
 |---|---|---|---|---|---|---|
-| 17 | 17 | 0 | 0 | 0 | 0 | 0 |
+| 18 | 18 | 0 | 0 | 0 | 0 | 0 |
 
-AC met 81/81 (100.0%)
+AC met 84/84 (100.0%)
 Open questions: **Open: 4 · Blocking: 0 · Answered: 0 · Withdrawn: 0**
 <!-- /cpt:stats -->
 

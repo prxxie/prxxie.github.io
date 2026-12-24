@@ -5,9 +5,9 @@ Lite tier: no delivery plan; the order below is the plan. One story at a time pe
 <!-- cpt:stats -->
 | Stories | Done | In progress | Ready | Blocked | Draft | Closed |
 |---|---|---|---|---|---|---|
-| 17 | 17 | 0 | 0 | 0 | 0 | 0 |
+| 18 | 18 | 0 | 0 | 0 | 0 | 0 |
 
-AC met 81/81 (100.0%)
+AC met 84/84 (100.0%)
 Open questions: **Open: 4 · Blocking: 0 · Answered: 0 · Withdrawn: 0**
 <!-- /cpt:stats -->
 
@@ -17,7 +17,7 @@ Open questions: **Open: 4 · Blocking: 0 · Answered: 0 · Withdrawn: 0**
 | [EPIC-00-foundation](EPIC-00-foundation/README.md) | FND | Foundation | 3 | 3 | 0 |
 | [EPIC-01-about](EPIC-01-about/README.md) | ABOUT | About and portfolio | 4 | 4 | 0 |
 | [EPIC-02-blog](EPIC-02-blog/README.md) | BLOG | Blog | 5 | 5 | 0 |
-| [EPIC-03-projects](EPIC-03-projects/README.md) | PROJ | Personal projects | 2 | 2 | 0 |
+| [EPIC-03-projects](EPIC-03-projects/README.md) | PROJ | Personal projects | 3 | 3 | 0 |
 | [EPIC-04-discoverability](EPIC-04-discoverability/README.md) | SEO | Discoverability and quality | 3 | 3 | 0 |
 <!-- /cpt:epics -->
 
@@ -52,6 +52,7 @@ Owner priority: foundation → about → blog → projects → discoverability.
 | 13 | US-SEO-001 | S | US-FND-003 |
 | 14 | US-SEO-002 | S | US-FND-002, US-FND-003 |
 | 15 | US-SEO-003 | S | US-BLOG-003, US-BLOG-004, US-BLOG-005, US-PROJ-002, US-SEO-001, US-SEO-002 |
+| 16 | US-PROJ-003 | S | US-PROJ-002 |
 
 Critical path: US-FND-001 → US-FND-003 → US-ABOUT-001 → US-ABOUT-002 → US-BLOG-005 → US-SEO-003 (with US-BLOG-001 →
 US-BLOG-002 joining at US-BLOG-005). First three to ship: US-FND-001, US-FND-002, US-FND-003.

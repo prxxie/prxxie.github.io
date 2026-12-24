@@ -26,9 +26,11 @@ const Heading = heading;
     <a href={project.data.liveUrl}>
       Live demo<span class="visually-hidden">: {project.data.name}</span>
     </a>
-    <a href={project.data.repoUrl}>
-      View repo<span class="visually-hidden">: {project.data.name}</span>
-    </a>
+    {project.data.repoUrl && (
+      <a href={project.data.repoUrl}>
+        View repo<span class="visually-hidden">: {project.data.name}</span>
+      </a>
+    )}
   </div>
 </article>
 

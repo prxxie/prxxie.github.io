@@ -41,7 +41,8 @@ export const projectSchema = z.object({
     .refine((text) => !text.includes("\n"), { message: "description must be one line" }),
   stack: z.array(z.string().min(1)).min(1),
   liveUrl: httpsUrl,
-  repoUrl: httpsUrl,
+  /** Omitted when the code is not public (US-PROJ-003). */
+  repoUrl: httpsUrl.optional(),
   featured: z.boolean().default(false),
 });
 

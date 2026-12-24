@@ -35,6 +35,11 @@ describe("projectSchema (AC1)", () => {
     const parsed = projectSchema.parse({ ...validProject, liveUrl: "https://x.workers.dev" });
     expect(parsed.liveUrl).toBe("https://x.workers.dev");
   });
+
+  it("accepts a project without a public repo", () => {
+    const { repoUrl: _repoUrl, ...withoutRepo } = validProject;
+    expect(projectSchema.safeParse(withoutRepo).success).toBe(true);
+  });
 });
 
 describe("projectSchema (AC2)", () => {

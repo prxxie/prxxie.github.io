@@ -21,6 +21,7 @@ Generated from story frontmatter — run `node .agents/scripts/verify-docs.mjs -
 |---|---|---|---|---|---|---|
 | [US-PROJ-001](US-PROJ-001-projects-page.md) | Browse my personal projects at /projects | P1 | M | done | US-FND-003 | 7/7 |
 | [US-PROJ-002](US-PROJ-002-featured-projects-on-home.md) | Show featured projects on the home page | P2 | S | done | US-PROJ-001, US-ABOUT-002 | 3/3 |
+| [US-PROJ-003](US-PROJ-003-tomas-edu-card.md) | List Tomas Edu, a project without a public repo | P1 | S | done | US-PROJ-002 | 3/3 |
 <!-- /cpt:epic-stories -->
 
 ## Out of scope
